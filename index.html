@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>콩글리쉬 세탁소</title>
+  <title>내가 쓰는 문장들</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -16,7 +16,6 @@
       --red: #dc2626;
       --green: #16a34a;
       --border: #e5e5ea;
-      --dot-off: #e5e7eb;
       --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
     }
 
@@ -56,9 +55,6 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--sub);
       flex-shrink: 0;
     }
 
@@ -77,7 +73,36 @@
       flex-shrink: 0;
     }
 
+    .circle-btn.plus {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+      font-size: 24px;
+      font-weight: 500;
+      line-height: 1;
+    }
+
     .circle-btn:active { transform: scale(0.94); }
+
+    .brand-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-count {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--sub);
+    }
 
     .center-stage {
       width: 100%;
@@ -137,26 +162,6 @@
       flex-shrink: 0;
     }
 
-    .dots {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 2px;
-    }
-
-    .dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--dot-off);
-      transition: background 0.18s ease, transform 0.18s ease;
-    }
-
-    .dot.on {
-      background: var(--blue);
-      transform: scale(1.15);
-    }
-
     .btn-row {
       width: 100%;
       display: grid;
@@ -208,7 +213,7 @@
       50% { opacity: 0.72; }
     }
 
-    /* Left Drawer (Pickle style) */
+    /* Left Drawer */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -229,8 +234,8 @@
       top: 0;
       left: 0;
       bottom: 0;
-      width: 80%;
-      max-width: 320px;
+      width: 82%;
+      max-width: 330px;
       background: var(--drawer-bg);
       z-index: 50;
       transform: translateX(-102%);
@@ -290,13 +295,10 @@
     }
 
     .hist-row {
-      padding: 10px 12px;
+      padding: 10px 10px 10px 12px;
       border-radius: 14px;
-      border: 0;
       background: transparent;
-      text-align: left;
       width: 100%;
-      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -307,9 +309,13 @@
       background: var(--active-row);
     }
 
-    .hist-text {
+    .hist-main {
       min-width: 0;
       flex: 1;
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      text-align: left;
     }
 
     .hist-ko {
@@ -330,14 +336,113 @@
       text-overflow: ellipsis;
     }
 
-    .hist-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: #e0f2fe;
-      color: var(--blue);
+    .del-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 0;
+      background: transparent;
+      color: var(--sub);
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
+    }
+
+    .del-btn:active {
+      background: #fee2e2;
+      color: var(--red);
+    }
+
+    /* Add Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 22px 20px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .field-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--sub);
+      margin-bottom: 4px;
+    }
+
+    .field-input {
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--gray-bubble);
+      padding: 0 12px;
+      font-size: 14.5px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--blue);
+      background: #ffffff;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .btn-cancel {
+      height: 46px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--gray-bubble);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      height: 46px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -350,8 +455,13 @@
           <line x1="4" y1="15" x2="20" y2="15"></line>
         </svg>
       </button>
-      <span id="counter">1 / 1</span>
-      <div style="width:42px;flex-shrink:0;"></div>
+
+      <div class="brand-center">
+        <div class="brand-title">내가 쓰는 문장들</div>
+        <div class="brand-count" id="counter">1 / 1</div>
+      </div>
+
+      <button class="circle-btn plus" id="add-open-btn" type="button" aria-label="문장 추가">+</button>
     </div>
 
     <div class="center-stage" id="sentence-area">
@@ -385,6 +495,29 @@
 
     <div class="drawer-list" id="drawer-list"></div>
   </aside>
+
+  <!-- Add Sentence Modal -->
+  <div class="modal-backdrop" id="add-modal">
+    <div class="modal-card">
+      <div class="modal-title">새 문장 추가</div>
+      <div>
+        <div class="field-label">한국어 뜻</div>
+        <input class="field-input" id="add-ko" type="text" placeholder="예: 좀 이따 다시 전화할게" />
+      </div>
+      <div>
+        <div class="field-label">내가 말할 영어 문장</div>
+        <input class="field-input" id="add-en" type="text" placeholder="예: I'll call you back in a bit." />
+      </div>
+      <div>
+        <div class="field-label">교정 메모 (선택)</div>
+        <input class="field-input" id="add-memo" type="text" placeholder="예: call you back 이어서 발음" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="add-cancel" type="button">취소</button>
+        <button class="btn-save" id="add-save" type="button">추가하기</button>
+      </div>
+    </div>
+  </div>
 
   <audio id="tts-audio" preload="none"></audio>
 
@@ -452,10 +585,10 @@
       }
     ];
 
-    let items = DEFAULT_ITEMS;
+    let items = [];
     let idx = 0;
     let count = 0;
-    let drawerTab = "todo"; // todo | done
+    let drawerTab = "todo";
     let touchStartX = 0;
     let touchStartY = 0;
     let justSwiped = false;
@@ -485,6 +618,45 @@
     const countBtn = document.getElementById("count-btn");
     const drawer = document.getElementById("drawer");
     const drawerBackdrop = document.getElementById("drawer-backdrop");
+    const addModal = document.getElementById("add-modal");
+
+    function loadItemsFromStorage() {
+      let deleted = [];
+      let custom = [];
+      try {
+        deleted = JSON.parse(localStorage.getItem("deleted_ids") || "[]");
+        custom = JSON.parse(localStorage.getItem("custom_items") || "[]");
+      } catch (e) {}
+      const delSet = new Set(deleted);
+      items = [...custom, ...DEFAULT_ITEMS].filter((x) => !delSet.has(x.id));
+    }
+
+    function deleteItemById(id) {
+      try {
+        const custom = JSON.parse(localStorage.getItem("custom_items") || "[]").filter((x) => x.id !== id);
+        localStorage.setItem("custom_items", JSON.stringify(custom));
+        const deleted = JSON.parse(localStorage.getItem("deleted_ids") || "[]");
+        if (!deleted.includes(id)) {
+          deleted.push(id);
+          localStorage.setItem("deleted_ids", JSON.stringify(deleted));
+        }
+        localStorage.removeItem("status_" + id);
+      } catch (e) {}
+
+      const oldId = items[idx] ? items[idx].id : null;
+      loadItemsFromStorage();
+      if (!items.length) {
+        idx = 0;
+      } else if (oldId === id) {
+        idx = Math.min(idx, items.length - 1);
+      } else {
+        const newIdx = items.findIndex((x) => x.id === oldId);
+        idx = newIdx >= 0 ? newIdx : 0;
+      }
+      resetItemState();
+      render();
+      renderDrawer();
+    }
 
     function isDone(id) {
       try { return localStorage.getItem("status_" + id) === "done"; } catch (e) { return false; }
@@ -528,24 +700,34 @@
 
       filtered.forEach((it) => {
         const realIdx = items.findIndex((x) => x.id === it.id);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "hist-row" + (realIdx === idx ? " active" : "");
-        btn.innerHTML = `
-          <div class="hist-text">
-            <div class="hist-ko">${it.ko}</div>
-            <div class="hist-en">${it.native}</div>
-          </div>
-          ${isDone(it.id) ? `<span class="hist-badge">완료</span>` : ""}
-        `;
-        btn.addEventListener("click", () => {
+        const row = document.createElement("div");
+        row.className = "hist-row" + (realIdx === idx ? " active" : "");
+
+        const mainBtn = document.createElement("button");
+        mainBtn.type = "button";
+        mainBtn.className = "hist-main";
+        mainBtn.innerHTML = `<div class="hist-ko">${it.ko}</div><div class="hist-en">${it.native}</div>`;
+        mainBtn.addEventListener("click", () => {
           stopAllRecording(false);
           idx = realIdx;
           resetItemState();
           render();
           closeDrawer();
         });
-        listEl.appendChild(btn);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "del-btn";
+        delBtn.setAttribute("aria-label", "삭제");
+        delBtn.textContent = "🗑";
+        delBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          deleteItemById(it.id);
+        });
+
+        row.appendChild(mainBtn);
+        row.appendChild(delBtn);
+        listEl.appendChild(row);
       });
     }
 
@@ -661,12 +843,17 @@
     }
 
     function render() {
-      const list = items.filter((x) => x.native);
-      if (!list.length) return;
-      if (idx >= list.length) idx = 0;
-      const item = list[idx];
+      if (!items.length) {
+        counterEl.textContent = "0 / 0";
+        koEl.textContent = "문장이 비어 있어요";
+        enEl.textContent = "오른쪽 위 '+'로 추가해 보세요";
+        resultBox.style.display = "none";
+        return;
+      }
+      if (idx >= items.length) idx = 0;
+      const item = items[idx];
 
-      counterEl.textContent = `${idx + 1} / ${list.length}`;
+      counterEl.textContent = `${idx + 1} / ${items.length}`;
       koEl.textContent = item.ko;
       renderComparison(item.native, lastRecognized);
 
@@ -708,18 +895,16 @@
 
     function goPrev() {
       stopAllRecording(false);
-      const list = items.filter((x) => x.native);
-      if (!list.length) return;
-      idx = (idx - 1 + list.length) % list.length;
+      if (!items.length) return;
+      idx = (idx - 1 + items.length) % items.length;
       resetItemState();
       render();
     }
 
     function goNext() {
       stopAllRecording(false);
-      const list = items.filter((x) => x.native);
-      if (!list.length) return;
-      idx = (idx + 1) % list.length;
+      if (!items.length) return;
+      idx = (idx + 1) % items.length;
       resetItemState();
       render();
     }
@@ -773,6 +958,7 @@
         stopAllRecording(true);
         return;
       }
+      if (!items.length) return;
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         statusMessage = "이 브라우저에서는 마이크 접근이 막혀 있어요. 크롬 앱에서 열었는지 확인해 주세요!";
@@ -861,8 +1047,7 @@
 
     document.getElementById("sentence-area").addEventListener("click", () => {
       if (justSwiped) return;
-      const list = items.filter((x) => x.native);
-      const item = list[idx];
+      const item = items[idx];
       if (item) playTTS(item.native);
     });
 
@@ -877,12 +1062,48 @@
       renderDrawer();
     });
 
+    document.getElementById("add-open-btn").addEventListener("click", () => {
+      document.getElementById("add-ko").value = "";
+      document.getElementById("add-en").value = "";
+      document.getElementById("add-memo").value = "";
+      addModal.classList.add("open");
+      document.getElementById("add-ko").focus();
+    });
+
+    document.getElementById("add-cancel").addEventListener("click", () => {
+      addModal.classList.remove("open");
+    });
+
+    document.getElementById("add-save").addEventListener("click", () => {
+      const ko = document.getElementById("add-ko").value.trim();
+      const native = document.getElementById("add-en").value.trim();
+      const feedback = document.getElementById("add-memo").value.trim();
+      if (!ko || !native) return;
+
+      const newItem = {
+        id: "custom_" + Date.now(),
+        ko,
+        native,
+        feedback
+      };
+      try {
+        const custom = JSON.parse(localStorage.getItem("custom_items") || "[]");
+        custom.unshift(newItem);
+        localStorage.setItem("custom_items", JSON.stringify(custom));
+      } catch (e) {}
+
+      addModal.classList.remove("open");
+      loadItemsFromStorage();
+      idx = 0;
+      resetItemState();
+      render();
+    });
+
     micBtn.addEventListener("click", toggleMicCheck);
     myPlayBtn.addEventListener("click", playMyRecording);
 
     countBtn.addEventListener("click", () => {
-      const list = items.filter((x) => x.native);
-      const item = list[idx];
+      const item = items[idx];
       if (!item) return;
       count = Math.min(3, count + 1);
       render();
@@ -893,6 +1114,7 @@
     });
 
     function initData() {
+      loadItemsFromStorage();
       idx = 0;
       resetItemState();
       render();
