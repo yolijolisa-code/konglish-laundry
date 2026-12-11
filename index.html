@@ -97,13 +97,6 @@
       gap: 2px;
     }
 
-    .brand-title {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: var(--text);
-      letter-spacing: -0.02em;
-    }
-
     .brand-count {
       font-size: 12.5px;
       font-weight: 700;
@@ -141,19 +134,11 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
-      padding: 8px 4px;
+      justify-content: center;
+      gap: 20px;
+      padding: 12px 4px;
       cursor: pointer;
       user-select: none;
-    }
-
-    .folder-pill {
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: var(--gray-bubble);
-      color: var(--sub);
-      font-size: 12px;
-      font-weight: 700;
     }
 
     .ko-text {
@@ -162,6 +147,32 @@
       color: var(--sub);
       word-break: keep-all;
     }
+
+    .center-stage.th-mode .ko-text {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .center-stage.th-mode .en-text {
+      display: none;
+    }
+
+    .center-stage.th-mode .pron-text {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.35;
+      white-space: nowrap;
+      background: rgba(0, 102, 255, 0.08);
+      border: 1px solid rgba(0, 102, 255, 0.25);
+      border-radius: 999px;
+      padding: 10px 20px;
+      box-shadow: 0 2px 8px rgba(0, 102, 255, 0.10);
+      cursor: pointer;
+    }
+
 
     .en-text {
       font-size: 26px;
@@ -173,6 +184,7 @@
     }
 
     .pron-text {
+      margin-top: -6px;
       font-size: 15.5px;
       font-weight: 700;
       color: var(--blue);
@@ -193,12 +205,34 @@
       width: 100%;
       background: #f3f4f6;
       border-radius: 16px;
-      padding: 12px 14px;
-      font-size: 13.5px;
-      line-height: 1.5;
+      padding: 14px 16px;
+      font-size: 14px;
+      line-height: 1.6;
       color: #374151;
-      text-align: left;
-      white-space: pre-line;
+      text-align: center;
+    }
+
+    .fb-status {
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+
+    .fb-row {
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      gap: 6px;
+      padding: 3px 0;
+    }
+
+    .fb-row b {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .fb-row span {
+      color: #4b5563;
     }
 
     .bottom-area {
@@ -618,7 +652,6 @@
         </button>
 
         <div class="brand-center">
-          <div class="brand-title">내가 쓰는 문장들</div>
           <div class="brand-count" id="counter">1 / 1</div>
         </div>
 
@@ -632,10 +665,9 @@
     </div>
 
     <div class="center-stage" id="sentence-area">
-      <div class="folder-pill" id="folder-badge">🧒 소아과·인사·접수</div>
       <div class="ko-text" id="ko-text"></div>
-      <div class="en-text" id="en-text"></div>
       <div class="pron-text" id="pron-text" style="display:none;"></div>
+      <div class="en-text" id="en-text"></div>
       <div class="listen-hint" id="listen-hint" style="display:none;">문장을 누르면 발음이 나와요 · 좌우 밀기</div>
       <div class="result-box" id="result-box" style="display:none;"></div>
     </div>
@@ -783,7 +815,7 @@
 
     const audioEl = document.getElementById("tts-audio");
     const counterEl = document.getElementById("counter");
-    const folderBadgeEl = document.getElementById("folder-badge");
+    const sentenceArea = document.getElementById("sentence-area");
     const koEl = document.getElementById("ko-text");
     const enEl = document.getElementById("en-text");
     const pronEl = document.getElementById("pron-text");
@@ -1168,14 +1200,24 @@
       });
     }
 
+    function fitPron() {
+      if (langMode !== "th" || !pronEl || pronEl.style.display === "none") return;
+      let size = 24;
+      pronEl.style.fontSize = size + "px";
+      while (size > 13 && pronEl.scrollWidth > pronEl.clientWidth) {
+        size -= 1;
+        pronEl.style.fontSize = size + "px";
+      }
+    }
+
     function render() {
+      sentenceArea.classList.toggle("th-mode", langMode === "th");
       document.getElementById("lang-en-btn").classList.toggle("active", langMode === "en");
       document.getElementById("lang-th-btn").classList.toggle("active", langMode === "th");
 
       const list = getActiveItems();
       if (!list.length) {
         counterEl.textContent = "0 / 0";
-        folderBadgeEl.textContent = activeFolder === "all" ? "전체" : getFolderLabel(activeFolder);
         koEl.textContent = "문장이 비어 있어요";
         enEl.textContent = "오른쪽 위 '+'로 추가해 보세요";
         pronEl.style.display = "none";
@@ -1186,13 +1228,14 @@
       const item = list[idx];
 
       counterEl.textContent = `${idx + 1} / ${list.length}`;
-      folderBadgeEl.textContent = getFolderLabel(item.folder);
       koEl.textContent = item.ko;
       renderComparison(getTargetText(item), lastRecognized);
 
       if (langMode === "th" && item.th_pron) {
-        pronEl.textContent = `[${item.th_pron}]`;
+        pronEl.textContent = item.th_pron;
         pronEl.style.display = "block";
+        pronEl.style.fontSize = "";
+        requestAnimationFrame(fitPron);
       } else {
         pronEl.style.display = "none";
       }
@@ -1210,11 +1253,30 @@
         myPlayBtn.style.color = "#ffffff";
       }
       const fb = getFeedback(item);
+      resultBox.innerHTML = "";
       if (statusMessage || fb) {
-        let lines = [];
-        if (statusMessage) lines.push(statusMessage);
-        if (fb) lines.push(fb);
-        resultBox.textContent = lines.join("\n\n");
+        if (statusMessage) {
+          const s = document.createElement("div");
+          s.className = "fb-status";
+          s.textContent = statusMessage;
+          resultBox.appendChild(s);
+        }
+        if (fb) {
+          fb.split(" · ").forEach((pair) => {
+            const i = pair.indexOf("=");
+            const row = document.createElement("div");
+            row.className = "fb-row";
+            const w = document.createElement("b");
+            w.textContent = i >= 0 ? pair.slice(0, i) : pair;
+            row.appendChild(w);
+            if (i >= 0) {
+              const m = document.createElement("span");
+              m.textContent = pair.slice(i + 1);
+              row.appendChild(m);
+            }
+            resultBox.appendChild(row);
+          });
+        }
         resultBox.style.display = "block";
       } else {
         resultBox.style.display = "none";
@@ -1519,7 +1581,7 @@
       document.getElementById("tp-en").textContent = res.native;
       document.getElementById("tp-th").textContent = res.th;
       const pronEl = document.getElementById("tp-th-pron");
-      if (res.th_pron) { pronEl.textContent = "[" + res.th_pron + "]"; pronEl.style.display = "block"; }
+      if (res.th_pron) { pronEl.textContent = res.th_pron; pronEl.style.display = "block"; }
       else pronEl.style.display = "none";
       trBtn.disabled = false;
       trBtn.textContent = "🌐 원어민으로 번역";
