@@ -489,6 +489,36 @@
       font-weight: 700;
       cursor: pointer;
     }
+
+    .pro-banner {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .pro-banner-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--blue);
+    }
+
+    .pro-banner-sub {
+      font-size: 12px;
+      color: #374151;
+    }
+
+    .limit-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+    }
   </style>
 </head>
 <body>
@@ -541,12 +571,20 @@
 
     <div class="folder-strip" id="drawer-folders"></div>
     <div class="drawer-list" id="drawer-list"></div>
+
+    <div class="pro-banner" id="open-pro-banner">
+      <div class="pro-banner-title" id="pro-banner-title">✨ PRO 사전 알림 (월 4,900원)</div>
+      <div class="pro-banner-sub" id="pro-banner-sub">문장 무제한 + AI 발음 정밀 교정</div>
+    </div>
   </aside>
 
   <!-- Add Sentence Modal -->
   <div class="modal-backdrop" id="add-modal">
     <div class="modal-card">
-      <div class="modal-title">새 문장 추가</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="modal-title" style="margin:0;">새 문장 추가</div>
+        <span class="limit-badge" id="free-limit-badge">무료 0 / 10</span>
+      </div>
       <div>
         <div class="field-label">폴더 선택</div>
         <div class="modal-folders" id="modal-folders"></div>
@@ -559,6 +597,33 @@
         <button class="btn-cancel" id="add-cancel" type="button">취소</button>
         <button class="btn-save" id="add-save" type="button">추가하기</button>
       </div>
+    </div>
+  </div>
+
+  <!-- PRO Waitlist Modal (Demand Test) -->
+  <div class="modal-backdrop" id="pro-modal">
+    <div class="modal-card">
+      <div class="modal-title" id="pro-modal-title">✨ 무제한 PRO 사전 알림</div>
+      <div style="font-size:13.5px;line-height:1.5;color:#374151;" id="pro-modal-desc">
+        무료 문장(10개)을 모두 쓰셨거나 PRO 기능이 궁금하시죠?<br/><br/>
+        • <b>내 문장 무제한 추가</b><br/>
+        • <b>AI 원어민 발음 정밀 교정</b><br/>
+        • <b>월 4,900원</b> (출시 알림 신청 시 첫 달 무료)
+      </div>
+      <div id="pro-form-box">
+        <div class="field-label">이메일 또는 카카오톡 ID</div>
+        <input class="field-input" id="pro-contact" type="text" placeholder="예: name@email.com" />
+      </div>
+      <div id="pro-done-box" style="display:none;padding:12px;border-radius:12px;background:#ecfdf5;color:#065f46;font-size:13.5px;font-weight:700;">
+        ✅ 출시 알림 신청이 완료됐어요! 정식 출시 때 가장 먼저 연락드릴게요.
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="pro-close" type="button">닫기</button>
+        <button class="btn-save" id="pro-submit" type="button">알림 신청</button>
+      </div>
+      <button type="button" id="dev-bypass-btn" style="border:0;background:transparent;color:#9ca3af;font-size:11.5px;cursor:pointer;text-align:center;margin-top:2px;">
+        테스트용: 무료 제한 해제하기
+      </button>
     </div>
   </div>
 
@@ -873,6 +938,42 @@
     const drawer = document.getElementById("drawer");
     const drawerBackdrop = document.getElementById("drawer-backdrop");
     const addModal = document.getElementById("add-modal");
+    const proModal = document.getElementById("pro-modal");
+    const FREE_LIMIT = 10;
+
+    function getCustomCount() {
+      try {
+        return JSON.parse(localStorage.getItem("custom_items") || "[]").length;
+      } catch (e) { return 0; }
+    }
+
+    function isLimitBypassed() {
+      try { return localStorage.getItem("pro_bypass") === "1"; } catch (e) { return false; }
+    }
+
+    function openProModal(fromLimit) {
+      const titleEl = document.getElementById("pro-modal-title");
+      const descEl = document.getElementById("pro-modal-desc");
+      const saved = localStorage.getItem("pro_waitlist");
+      const formBox = document.getElementById("pro-form-box");
+      const doneBox = document.getElementById("pro-done-box");
+      const submitBtn = document.getElementById("pro-submit");
+
+      titleEl.textContent = fromLimit ? "🔒 무료 10문장을 다 쓰셨어요" : "✨ 무제한 PRO 사전 알림";
+      descEl.innerHTML = (fromLimit ? "더 많은 내 문장을 저장하려면 <b>PRO</b>가 필요해요.<br/><br/>" : "") +
+        "• <b>내 문장 무제한 추가</b><br/>• <b>AI 원어민 발음 정밀 교정</b><br/>• <b>월 4,900원</b> (출시 알림 신청 시 첫 달 무료)";
+
+      if (saved) {
+        formBox.style.display = "none";
+        doneBox.style.display = "block";
+        submitBtn.style.display = "none";
+      } else {
+        formBox.style.display = "block";
+        doneBox.style.display = "none";
+        submitBtn.style.display = "block";
+      }
+      proModal.classList.add("open");
+    }
 
     function getFolderLabel(folderId) {
       const found = FOLDERS.find((f) => f.id === folderId);
@@ -1378,11 +1479,47 @@
     });
 
     document.getElementById("add-open-btn").addEventListener("click", () => {
+      const cnt = getCustomCount();
+      if (!isLimitBypassed() && cnt >= FREE_LIMIT) {
+        openProModal(true);
+        return;
+      }
+      document.getElementById("free-limit-badge").textContent = isLimitBypassed() ? "무제한 모드" : `무료 ${cnt} / ${FREE_LIMIT}`;
       modalFolder = activeFolder === "all" ? "daily" : activeFolder;
       renderModalFolders();
       document.getElementById("add-ko").value = "";
       addModal.classList.add("open");
       setTimeout(() => document.getElementById("add-ko").focus(), 50);
+    });
+
+    document.getElementById("open-pro-banner").addEventListener("click", () => {
+      closeDrawer();
+      openProModal(false);
+    });
+
+    document.getElementById("pro-close").addEventListener("click", () => {
+      proModal.classList.remove("open");
+    });
+
+    document.getElementById("pro-submit").addEventListener("click", () => {
+      const contact = document.getElementById("pro-contact").value.trim();
+      if (!contact) {
+        document.getElementById("pro-contact").focus();
+        return;
+      }
+      try {
+        localStorage.setItem("pro_waitlist", JSON.stringify({ contact, at: new Date().toISOString() }));
+      } catch (e) {}
+      document.getElementById("pro-form-box").style.display = "none";
+      document.getElementById("pro-done-box").style.display = "block";
+      document.getElementById("pro-submit").style.display = "none";
+      document.getElementById("pro-banner-title").textContent = "✅ PRO 사전 알림 신청 완료";
+      document.getElementById("pro-banner-sub").textContent = "출시 때 첫 달 무료로 안내드릴게요";
+    });
+
+    document.getElementById("dev-bypass-btn").addEventListener("click", () => {
+      try { localStorage.setItem("pro_bypass", "1"); } catch (e) {}
+      proModal.classList.remove("open");
     });
 
     document.getElementById("add-cancel").addEventListener("click", () => {
