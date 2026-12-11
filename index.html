@@ -596,7 +596,7 @@
     </div>
 
     <div class="center-stage" id="sentence-area">
-      <div class="folder-pill" id="folder-badge">💬 일상</div>
+      <div class="folder-pill" id="folder-badge">🧒 소아과·인사·접수</div>
       <div class="ko-text" id="ko-text"></div>
       <div class="en-text" id="en-text"></div>
       <div class="pron-text" id="pron-text" style="display:none;"></div>
@@ -683,20 +683,10 @@
 
   <script>
     const FOLDERS = [
-      { id: "daily", label: "💬 일상" },
-      { id: "dining", label: "☕ 식당·카페" },
-      { id: "work", label: "🏥 일·클리닉" },
       { id: "peds_greet", label: "🧒 소아과·인사·접수" },
       { id: "peds_symptom", label: "🤒 소아과·증상 묻기" },
       { id: "peds_care", label: "🩺 소아과·진료 안내" },
       { id: "peds_pay", label: "💳 소아과·결제·예약" },
-      { id: "move", label: "🏠 집·이동" },
-      { id: "love", label: "❤️ 연인·가족" },
-      { id: "shop", label: "🛒 쇼핑·결제" },
-      { id: "gym", label: "💪 헬스·운동" },
-      { id: "gov", label: "🏛️ 관공서·은행" },
-      { id: "trip", label: "✈️ 공항·여행" },
-      { id: "call", label: "📱 전화·배달" }
     ];
 
     const NATIVE_DICT = {
@@ -714,49 +704,16 @@
     };
 
     const DEFAULT_ITEMS = [
-      { id: "item_what_was_that", folder: "daily", ko: "뭐라고?", native: "Say that again? / What was that?", th: "ว่าอะไรนะครับ", th_pron: "와 아라이 나 크랍", feedback_en: "What?보다 부드럽게 다시 물어보는 말", feedback_th: "‘와 아라이 나’는 부드럽게 되묻는 말" },
-      { id: "item_whats_this", folder: "daily", ko: "이게 뭐야", native: "What on earth is this? / What's this?", th: "นี่อะไรครับ", th_pron: "니 아라이 크랍", feedback_en: "on earth가 놀라움을 더해 가볍게 묻는 말", feedback_th: "‘니 아라이’는 가볍게 ‘이게 뭐야’ 묻는 말" },
-      { id: "item_so_what", folder: "daily", ko: "어쩌라고", native: "So what?", th: "แล้วไงครับ", th_pron: "래오 응아이 크랍", feedback_en: "상대 말에 맞받아치는 짧은 한 마디", feedback_th: "‘래오 응아이’는 ‘그래서 어쩌라고’ 맞받아치는 말" },
-      { id: "item_looks_great", folder: "daily", ko: "잘 어울린다!", native: "That looks great on you!", th: "เข้ากับคุณมากเลยครับ", th_pron: "카오 깝 쿤 막 러이 크랍", feedback_en: "looks great on you가 옷·스타일 칭찬의 정석", feedback_th: "‘카오 깝 쿤’은 ‘당신에게 잘 어울려요’" },
 
-      { id: "item_grab_coffee", folder: "dining", ko: "커피 한 잔 마시고 올게", native: "I'm gonna grab a coffee real quick.", th: "เดี๋ยวไปซื้อกาแฟแป๊บนะครับ", th_pron: "디아오 빠이 쓰 까패 뺍 나 크랍", feedback_en: "grab이 ‘가볍게 사 오다’는 입말", feedback_th: "‘디아오 빠이 쓰’는 ‘잠깐 사러 갔다 올게요’" },
-      { id: "item_iced_please", folder: "dining", ko: "아이스로 주세요", native: "Can I get that iced, please?", th: "เอาแบบเย็นครับ", th_pron: "아오 뺍 옌 크랍", feedback_en: "Can I get ~이 주문할 때 가장 깔끔한 틀", feedback_th: "‘아오 뺍 옌’은 ‘차가운 걸로 주세요’" },
-      { id: "item_to_go", folder: "dining", ko: "포장되나요?", native: "Can I get this to go?", th: "สั่งกลับบ้านได้ไหมครับ", th_pron: "쌍 끌랍 반 다이 마이 크랍", feedback_en: "to go가 ‘포장’이라는 뜻", feedback_th: "‘끌랍 반’은 ‘집으로 가져가다’는 뜻" },
-      { id: "item_bill_please", folder: "dining", ko: "계산서 좀 주시겠어요?", native: "Could we get the check, please?", th: "เก็บเงินด้วยครับ", th_pron: "껩 응언 두어이 크랍", feedback_en: "Could we get the check가 정중한 계산 요청", feedback_th: "‘껩 응언’은 태국 식당 계산 표현" },
 
-      { id: "item_3rd_floor", folder: "work", ko: "3층 좀 다녀올게", native: "I'm gonna run up to the 3rd floor real quick.", th: "เดี๋ยวขึ้นไปชั้นสามแป๊บนะครับ", th_pron: "디아오 큰 빠이 찬 쌈 뺍 나 크랍", feedback_en: "run up은 ‘후딱 다녀오다’, real quick은 ‘잠깐’", feedback_th: "‘디아오 큰 빠이’는 ‘잠깐 올라갔다 올게요’" },
-      { id: "item_wait_a_sec", folder: "work", ko: "잠시만 기다려 주세요", native: "Please hold on just a moment.", th: "กรุณารอสักครู่นะครับ", th_pron: "까루나 러 싹 크루 나 크랍", feedback_en: "hold on이 ‘잠시 기다리다’는 정중한 부탁 틀", feedback_th: "‘까루나 러’는 정중하게 기다려 달라는 말" },
-      { id: "item_quick_look", folder: "work", ko: "이거 좀 봐줄래?", native: "Could you take a quick look at this?", th: "ช่วยดูอันนี้หน่อยได้ไหมครับ", th_pron: "추어이 두 안 니 너이 다이 마이 크랍", feedback_en: "take a quick look이 ‘가볍게 훑어보다’는 말", feedback_th: "‘추어이 두’는 ‘봐달라’는 부탁" },
-      { id: "item_sign_here", folder: "work", ko: "여기에 서명해 주세요", native: "Could you sign right here, please?", th: "เซ็นตรงนี้ได้เลยครับ", th_pron: "쎈 뜨롱 니 다이 러이 크랍", feedback_en: "right here가 ‘바로 여기’를 콕 짚는 말", feedback_th: "‘쎈 뜨롱 니’는 ‘여기에 서명하세요’" },
+      { id: "item_3rd_floor", folder: "peds_care", ko: "3층 좀 다녀올게", native: "I'm gonna run up to the 3rd floor real quick.", th: "เดี๋ยวขึ้นไปชั้นสามแป๊บนะครับ", th_pron: "디아오 큰 빠이 찬 쌈 뺍 나 크랍", feedback_en: "run up은 ‘후딱 다녀오다’, real quick은 ‘잠깐’", feedback_th: "‘디아오 큰 빠이’는 ‘잠깐 올라갔다 올게요’" },
 
-      { id: "item_just_got_here", folder: "move", ko: "나 지금 막 도착했어", native: "I just got here.", th: "เพิ่งมาถึงครับ", th_pron: "픙 마 등 크랍", feedback_en: "just가 ‘방금’을 붙이는 말", feedback_th: "‘픙 마 등’은 ‘방금 도착했어요’" },
-      { id: "item_left_it", folder: "move", ko: "깜빡하고 안 가져왔어", native: "I left it at home by mistake.", th: "ลืมเอามาครับ", th_pron: "름 아오 마 크랍", feedback_en: "left it at home이 ‘두고 왔다’는 표현", feedback_th: "‘름 아오 마’는 ‘가져오는 걸 깜빡했어요’" },
-      { id: "item_dead_battery", folder: "move", ko: "배터리가 다 닳았어", native: "My phone's completely dead.", th: "แบตหมดแล้วครับ", th_pron: "뱃 못 래오 크랍", feedback_en: "dead가 ‘완전히 방전됐다’는 입말", feedback_th: "‘뱃 못 래오’는 ‘배터리 다 됐어요’" },
-      { id: "item_times_up", folder: "move", ko: "시간이 다 됐어", native: "Time's up.", th: "หมดเวลาแล้วครับ", th_pron: "못 웰라 래오 크랍", feedback_en: "가장 짧고 명확한 시간 종료 표현", feedback_th: "‘못 웰라 래오’는 ‘시간 다 됐어요’" },
 
-      { id: "item_love_1", folder: "love", ko: "조심해서 들어가", native: "Get home safe.", th: "กลับบ้านดีๆ นะครับ", th_pron: "끌랍 반 디디 나 크랍", feedback_en: "Get home safe가 ‘조심해서 들어가’는 다정한 말", feedback_th: "‘끌랍 반 디디’는 ‘집에 조심해서 가요’" },
-      { id: "item_love_2", folder: "love", ko: "오늘 하루 어땠어?", native: "How was your day?", th: "วันนี้เป็นยังไงบ้างครับ", th_pron: "완 니 뺀 양응아이 방 크랍", feedback_en: "How was your day가 퇴근 후 첫 마디 정석", feedback_th: "‘완 니 뺀 양응아이’는 ‘오늘 어땠어요’" },
-      { id: "item_love_3", folder: "love", ko: "네 생각 났어", native: "I was just thinking about you.", th: "คิดถึงคุณพอดีเลยครับ", th_pron: "킷 등 쿤 퍼디 러이 크랍", feedback_en: "just thinking about you가 부담 없는 다정함", feedback_th: "‘킷 등 쿤’은 ‘당신 생각했어요’" },
 
-      { id: "item_shop_1", folder: "shop", ko: "이거 새 상품 있나요?", native: "Do you have a new one in the back?", th: "มีอันใหม่ไหมครับ", th_pron: "미 안 마이 마이 크랍", feedback_en: "in the back이 ‘창고에 있는 새 제품’을 뜻함", feedback_th: "‘미 안 마이’는 ‘새 거 있어요?’" },
-      { id: "item_shop_2", folder: "shop", ko: "카드로 결제할게요", native: "I'll pay by card.", th: "จ่ายด้วยบัตรนะครับ", th_pron: "짜이 두어이 밧 나 크랍", feedback_en: "I'll pay by card가 계산대에서 바로 쓰는 말", feedback_th: "‘짜이 두어이 밧’은 ‘카드로 낼게요’" },
-      { id: "item_shop_3", folder: "shop", ko: "조금 깎아 주실 수 있나요?", native: "Could you give me a little discount?", th: "ลดหน่อยได้ไหมครับ", th_pron: "롯 너이 다이 마이 크랍", feedback_en: "a little discount가 부드럽게 흥정하는 틀", feedback_th: "‘롯 너이’는 ‘조금 깎아주세요’" },
 
-      { id: "item_gym_1", folder: "gym", ko: "여기 지금 쓰고 계세요?", native: "Are you using this right now?", th: "ตรงนี้มีคนเล่นอยู่ไหมครับ", th_pron: "뜨롱 니 미 콘 렌 유 마이 크랍", feedback_en: "right now가 ‘지금 당장’을 콕 짚는 말", feedback_th: "‘미 콘 렌 유’는 ‘지금 쓰는 사람 있어요?’" },
-      { id: "item_gym_2", folder: "gym", ko: "번갈아 가면서 써도 될까요?", native: "Can we work in together?", th: "เล่นสลับกันได้ไหมครับ", th_pron: "렌 쌀랍 깐 다이 마이 크랍", feedback_en: "work in이 ‘세트 번갈아 쓰다’는 헬스장 말", feedback_th: "‘렌 쌀랍 깐’은 ‘번갈아 쓸 수 있어요?’" },
-      { id: "item_gym_3", folder: "gym", ko: "한 세트만 남았어요", native: "I've got one set left.", th: "เหลืออีกเซตเดียวครับ", th_pron: "르어 익 쎗 디아오 크랍", feedback_en: "one set left가 ‘한 세트 남았다’는 알림", feedback_th: "‘르어 익 쎗 디아오’는 ‘한 세트만 남았어요’" },
 
-      { id: "item_gov_1", folder: "gov", ko: "제 차례 아직 멀었나요?", native: "How much longer is the wait?", th: "ต้องรออีกนานไหมครับ", th_pron: "떵 러 익 난 마이 크랍", feedback_en: "How much longer가 대기 시간을 정중히 묻는 틀", feedback_th: "‘떵 러 익 난’은 ‘더 얼마나 기다려요?’" },
-      { id: "item_gov_2", folder: "gov", ko: "이 서류 어디에 내면 되나요?", native: "Where should I turn this in?", th: "ยื่นเอกสารตรงไหนครับ", th_pron: "은 엑까싼 뜨롱 나이 크랍", feedback_en: "turn in이 ‘서류를 제출하다’는 말", feedback_th: "‘은 엑까싼 뜨롱 나이’는 ‘서류 어디에 내요?’" },
-      { id: "item_gov_3", folder: "gov", ko: "제가 빠뜨린 서류가 있나요?", native: "Am I missing any documents?", th: "มีเอกสารอะไรขาดไหมครับ", th_pron: "미 엑까싼 아라이 캇 마이 크랍", feedback_en: "Am I missing이 ‘빠뜨린 게 있나요’ 묻는 틀", feedback_th: "‘미 엑까싼 아라이 캇’은 ‘빠진 서류 있어요?’" },
 
-      { id: "item_trip_1", folder: "trip", ko: "체크인 좀 할게요", native: "I'd like to check in, please.", th: "ขอเช็คอินหน่อยครับ", th_pron: "커 책인 너이 크랍", feedback_en: "I'd like to ~가 정중한 체크인 요청", feedback_th: "‘커 책인’은 ‘체크인할게요’" },
-      { id: "item_trip_2", folder: "trip", ko: "짐 좀 잠깐 맡길 수 있나요?", native: "Could I leave my bags here for a bit?", th: "ฝากกระเป๋าไว้ก่อนได้ไหมครับ", th_pron: "팍 끄라빠오 와이 껀 다이 마이 크랍", feedback_en: "leave my bags가 ‘짐을 맡기다’는 표현", feedback_th: "‘팍 끄라빠오’는 ‘가방 맡길게요’" },
-      { id: "item_trip_3", folder: "trip", ko: "방금 묵은 방 체크아웃할게요", native: "I'm checking out of my room.", th: "ขอเช็คเอาท์ครับ", th_pron: "커 책아옷 크랍", feedback_en: "checking out of my room이 ‘방 체크아웃’ 표현", feedback_th: "‘커 책아옷’은 ‘체크아웃할게요’" },
 
-      { id: "item_call_1", folder: "call", ko: "목소리가 잘 안 들려요", native: "You're breaking up a little.", th: "เสียงไม่ค่อยชัดครับ", th_pron: "씨앙 마이 커이 찻 크랍", feedback_en: "breaking up이 ‘통화 끊기다’는 표현", feedback_th: "‘씨앙 마이 커이 찻’은 ‘소리가 잘 안 들려요’" },
-      { id: "item_call_2", folder: "call", ko: "문 앞에 두고 가 주세요", native: "Just leave it at the door, please.", th: "วางไว้หน้าประตูได้เลยครับ", th_pron: "왕 와이 나 쁘라뚜 다이 러이 크랍", feedback_en: "leave it at the door가 ‘문 앞에 두다’는 부탁", feedback_th: "‘왕 와이 나 쁘라뚜’는 ‘문 앞에 두세요’" },
-      { id: "item_call_3", folder: "call", ko: "잠시 뒤에 다시 걸게요", native: "I'll call you right back.", th: "เดี๋ยวโทรกลับนะครับ", th_pron: "디아오 토 끌랍 나 크랍", feedback_en: "call right back이 ‘바로 다시 걸다’는 말", feedback_th: "‘디아오 토 끌랍’은 ‘잠시 뒤 다시 걸게요’" },
 
       { id: "item_peds_01", folder: "peds_greet", ko: "안녕하세요, 어서 오세요", native: "Hello, welcome.", th: "สวัสดีครับ ยินดีต้อนรับครับ", th_pron: "싸왓디 크랍 인디 톤랍 크랍", feedback_en: "Hello, welcome이 반갑게 맞이하는 첫 마디", feedback_th: "‘싸왓디’는 태국 인사, ‘인디 톤랍’은 ‘환영해요’" },
       { id: "item_peds_02", folder: "peds_greet", ko: "오늘 어떻게 오셨어요?", native: "How can I help you today?", th: "วันนี้มาทำอะไรครับ", th_pron: "완 니 마 탐 아라이 크랍", feedback_en: "How can I help가 응대 시작의 정석 틀", feedback_th: "‘완 니 마 탐 아라이’는 ‘오늘 무슨 일로 오셨어요’" },
@@ -787,7 +744,7 @@
     let allItems = [];
     let langMode = "th"; // en | th
     let activeFolder = "all";
-    let modalFolder = "daily";
+    let modalFolder = "peds_greet";
     let idx = 0;
     let count = 0;
     let drawerTab = "todo";
@@ -828,12 +785,12 @@
 
     function getFolderLabel(folderId) {
       const found = FOLDERS.find((f) => f.id === folderId);
-      return found ? found.label : "💬 일상";
+      return found ? found.label : "🧒 소아과·인사·접수";
     }
 
     function getActiveItems() {
       if (activeFolder === "all") return allItems;
-      return allItems.filter((x) => (x.folder || "daily") === activeFolder);
+      return allItems.filter((x) => (x.folder || "peds_greet") === activeFolder);
     }
 
     function getTargetText(item) {
@@ -1535,7 +1492,7 @@
         return;
       }
       document.getElementById("free-limit-badge").textContent = isLimitBypassed() ? "무제한 모드" : `무료 ${cnt} / ${FREE_LIMIT}`;
-      modalFolder = activeFolder === "all" ? "daily" : activeFolder;
+      modalFolder = activeFolder === "all" ? "peds_greet" : activeFolder;
       renderModalFolders();
       document.getElementById("add-ko").value = "";
       addModal.classList.add("open");
