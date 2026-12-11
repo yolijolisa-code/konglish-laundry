@@ -539,6 +539,57 @@
       cursor: pointer;
     }
 
+
+    .btn-translate {
+      width: 100%;
+      height: 44px;
+      border-radius: 999px;
+      border: 0;
+      background: #ecfdf5;
+      color: #047857;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .translate-preview {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--gray-bubble);
+    }
+
+    .tp-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .tp-row + .tp-row {
+      margin-top: 8px;
+    }
+
+    .tp-play {
+      border: 0;
+      background: #ffffff;
+      border-radius: 999px;
+      width: 32px;
+      height: 32px;
+      font-size: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .tp-note {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: #6b7280;
+    }
+
     .pro-banner {
       margin-top: 10px;
       padding: 12px;
@@ -649,6 +700,12 @@
       <div>
         <div class="field-label">한국어만 입력하면 영어·태국어로 바로 바꿔 드려요</div>
         <input class="field-input" id="add-ko" type="text" placeholder="예: 뭐라고?" />
+        <button class="btn-translate" id="add-translate" type="button">🌐 원어민으로 번역</button>
+        <div class="translate-preview" id="translate-preview" style="display:none;">
+          <div class="tp-row"><span>🇺🇸</span><span id="tp-en"></span><button class="tp-play" id="tp-en-play" type="button">🔊</button></div>
+          <div class="tp-row"><span>🇹🇭</span><span id="tp-th"></span><button class="tp-play" id="tp-th-play" type="button">🔊</button></div>
+          <div class="tp-note">원어민 말투로 다듬은 번역이에요. 들어보고 마음에 들면 아래 추가하기를 눌러요.</div>
+        </div>
       </div>
       <div class="modal-actions">
         <button class="btn-cancel" id="add-cancel" type="button">취소</button>
@@ -700,7 +757,15 @@
       "잠깐만": { native: "Hold on a sec.", th: "รอแป๊บนะครับ", th_pron: "러 뺍 나 크랍", feedback_en: "Hold on a sec이 ‘잠깐만’이라는 입말", feedback_th: "‘러 뺍 나’는 ‘잠깐만요’" },
       "내 잘못이야": { native: "My bad.", th: "ขอโทษครับ ผมผิดเอง", th_pron: "커톳 크랍 폼 핏 엥", feedback_en: "My bad가 가볍게 실수 인정하는 말", feedback_th: "‘폼 핏 엥’은 ‘제 잘못이에요’" },
       "알겠어": { native: "Got it.", th: "เข้าใจแล้วครับ", th_pron: "카오짜이 래오 크랍", feedback_en: "Got it이 입말에서 자주 쓰는 ‘알겠어’", feedback_th: "‘카오짜이 래오’는 ‘이해했어요’" },
-      "괜찮아": { native: "I'm good. / No worries.", th: "ไม่เป็นไรครับ", th_pron: "마이 뺀라이 크랍", feedback_en: "사과받을 땐 No worries가 자연스러운 말", feedback_th: "‘마이 뺀라이’는 ‘괜찮아요’" }
+      "괜찮아": { native: "I'm good. / No worries.", th: "ไม่เป็นไรครับ", th_pron: "마이 뺀라이 크랍", feedback_en: "사과받을 땐 No worries가 자연스러운 말", feedback_th: "‘마이 뺀라이’는 ‘괜찮아요’" },
+      "잠시만요": { native: "One moment, please.", th: "รอสักครู่นะครับ", th_pron: "러 싹 크루 나 크랍", feedback_en: "One moment이 ‘잠시만요’ 정중한 말", feedback_th: "‘러 싹 크루’는 ‘잠시만 기다려요’" },
+      "조금만 기다려 주세요": { native: "Just a moment, please.", th: "รอสักครู่นะครับ", th_pron: "러 싹 크루 나 크랍", feedback_en: "Just a moment이 ‘조금만’ 정중한 말", feedback_th: "‘러 싹 크루’는 ‘잠시만 기다려요’" },
+      "여기 앉아서 기다려 주세요": { native: "Please have a seat and wait here.", th: "เชิญนั่งรอตรงนี้ครับ", th_pron: "천 낭 러 뜨롱 니 크랍", feedback_en: "have a seat이 ‘앉으세요’ 정중한 말", feedback_th: "‘천 낭 러’는 ‘앉아서 기다리세요’" },
+      "접수 도와드릴게요": { native: "I'll help you check in.", th: "เดี๋ยวช่วยลงทะเบียนให้นะครับ", th_pron: "디아오 추어이 롱타비안 하이 나 크랍", feedback_en: "check in이 ‘접수하다’는 말", feedback_th: "‘롱타비안’은 ‘접수·등록’" },
+      "이름 불러드릴게요": { native: "I'll call your name when it's your turn.", th: "เดี๋ยวเรียกชื่อนะครับ", th_pron: "디아오 리악 츠 나 크랍", feedback_en: "when it's your turn이 ‘차례 되면’", feedback_th: "‘리악 츠’는 ‘이름을 부르다’" },
+      "열 좀 재볼게요": { native: "Let me check the fever.", th: "ขอวัดไข้หน่อยครับ", th_pron: "커 왓 카이 너이 크랍", feedback_en: "Let me ~가 ‘제가 ~할게요’ 부드러운 말", feedback_th: "‘커 왓 카이’는 ‘열을 재볼게요’" },
+      "카드로 할까요, 현금으로 할까요?": { native: "Would you like to pay by card or cash?", th: "จ่ายด้วยบัตรหรือเงินสดดีครับ", th_pron: "짜이 두어이 밧 르 응언 솓 디 크랍", feedback_en: "by card or cash가 ‘카드·현금’ 묻는 틀", feedback_th: "‘짜이 두어이’는 ‘~로 결제하다’" },
+      "다음에 또 오세요": { native: "See you next time.", th: "แล้วเจอกันครั้งหน้านะครับ", th_pron: "래오 쩌 깐 크랑 나 나 크랍", feedback_en: "See you next time이 ‘다음에 또 봐요’", feedback_th: "‘쩌 깐’은 ‘만나다’" }
     };
 
     const DEFAULT_ITEMS = [
@@ -1068,12 +1133,12 @@
     let ttsFallbackTimer = null;
     let compareTimer = null;
 
-    async function playTTS(text) {
+    async function playTTS(text, forceTl) {
       if (!text) return;
       if (compareTimer) { clearTimeout(compareTimer); compareTimer = null; }
       audioEl.pause();
       const clean = text.split("/")[0].trim();
-      const tl = langMode === "th" ? "th" : "en";
+      const tl = forceTl || (langMode === "th" ? "th" : "en");
       if (ttsFallbackTimer) { clearTimeout(ttsFallbackTimer); ttsFallbackTimer = null; }
       statusMessage = "🔊 발음 재생 중...";
       render();
@@ -1493,6 +1558,8 @@
       modalFolder = activeFolder === "all" ? "peds_greet" : activeFolder;
       renderModalFolders();
       document.getElementById("add-ko").value = "";
+      pendingTranslation = null;
+      document.getElementById("translate-preview").style.display = "none";
       addModal.classList.add("open");
       setTimeout(() => document.getElementById("add-ko").focus(), 50);
     });
@@ -1531,6 +1598,20 @@
       addModal.classList.remove("open");
     });
 
+
+    // Straight machine translation often sounds stiff. Swap known literal
+    // outputs for the phrasing a native speaker would actually use.
+    const NATIVE_POLISH = {
+      "Please wait a moment.": "One moment, please.",
+      "What is the name of the child?": "What's your child's name?",
+      "How old is the child?": "How old is your child?",
+      "Please show me your ID or insurance card.": "Could I see your ID or insurance card, please?",
+      "Please come into the examination room.": "Please come on in.",
+      "Where is it sore?": "Where does it hurt?",
+      "Please pay here.": "You can pay right here.",
+      "Thank you for coming today. Goodbye.": "Thank you for coming today."
+    };
+
     async function translateOne(ko, tl) {
       try {
         const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=ko&tl=${tl}&dt=t&q=` + encodeURIComponent(ko);
@@ -1547,7 +1628,8 @@
     async function translateKoreanBoth(ko) {
       const key = ko.trim();
       if (NATIVE_DICT[key]) return NATIVE_DICT[key];
-      const [en, th] = await Promise.all([translateOne(key, "en"), translateOne(key, "th")]);
+      const [enRaw, th] = await Promise.all([translateOne(key, "en"), translateOne(key, "th")]);
+      const en = NATIVE_POLISH[enRaw] || enRaw;
       return {
         native: en || key,
         th: th || key,
@@ -1557,6 +1639,39 @@
       };
     }
 
+    let pendingTranslation = null;
+
+    async function runNativeTranslate() {
+      const ko = document.getElementById("add-ko").value.trim();
+      if (!ko) return null;
+      const trBtn = document.getElementById("add-translate");
+      trBtn.disabled = true;
+      trBtn.textContent = "번역 중...";
+      const res = await translateKoreanBoth(ko);
+      pendingTranslation = { ko, ...res };
+      document.getElementById("tp-en").textContent = res.native;
+      document.getElementById("tp-th").textContent = res.th;
+      document.getElementById("translate-preview").style.display = "block";
+      trBtn.disabled = false;
+      trBtn.textContent = "🌐 원어민으로 번역";
+      return pendingTranslation;
+    }
+
+    document.getElementById("add-translate").addEventListener("click", runNativeTranslate);
+
+    document.getElementById("tp-en-play").addEventListener("click", () => {
+      if (pendingTranslation) playTTS(pendingTranslation.native, "en");
+    });
+
+    document.getElementById("tp-th-play").addEventListener("click", () => {
+      if (pendingTranslation) playTTS(pendingTranslation.th, "th");
+    });
+
+    document.getElementById("add-ko").addEventListener("input", () => {
+      pendingTranslation = null;
+      document.getElementById("translate-preview").style.display = "none";
+    });
+
     document.getElementById("add-save").addEventListener("click", async () => {
       const ko = document.getElementById("add-ko").value.trim();
       if (!ko) return;
@@ -1565,7 +1680,9 @@
       saveBtn.disabled = true;
       saveBtn.textContent = "변환 중...";
 
-      const res = await translateKoreanBoth(ko);
+      const res = (pendingTranslation && pendingTranslation.ko === ko)
+        ? pendingTranslation
+        : await translateKoreanBoth(ko);
 
       const newItem = {
         id: "custom_" + Date.now(),
