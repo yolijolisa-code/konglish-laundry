@@ -179,6 +179,18 @@
     .speak-btn:active, .sub-btn:active {
       transform: scale(0.97);
     }
+
+    .sub-btn.playing {
+      background: #111827;
+      border-color: #111827;
+      color: #ffffff;
+      animation: pulsePlay 0.9s infinite;
+    }
+
+    @keyframes pulsePlay {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
   </style>
 </head>
 <body>
@@ -285,6 +297,8 @@
     let justSwiped = false;
 
     let isRecording = false;
+    let isPlayingMy = false;
+    let currentPlaybackSrc = null;
     let audioCtx = null;
     let mediaStream = null;
     let sourceNode = null;
@@ -333,7 +347,20 @@
       });
     }
 
+    function stopMyPlayback() {
+      if (currentPlaybackSrc) {
+        try { currentPlaybackSrc.stop(); } catch (e) {}
+        currentPlaybackSrc = null;
+      }
+      isPlayingMy = false;
+    }
+
     function playMyRecording() {
+      if (isPlayingMy) {
+        stopMyPlayback();
+        render();
+        return;
+      }
       if (!recordedBuffer) {
         statusMessage = "👉 먼저 왼쪽 '🎙️ 내 발음 녹음'을 눌러 말씀해 보세요!";
         render();
@@ -346,18 +373,30 @@
         return;
       }
       try {
+        stopMyPlayback();
         const buf = ctx.createBuffer(1, recordedBuffer.length, recordedSampleRate);
         buf.getChannelData(0).set(recordedBuffer);
         const src = ctx.createBufferSource();
         src.buffer = buf;
         src.connect(ctx.destination);
-        src.start(0);
+        currentPlaybackSrc = src;
+        isPlayingMy = true;
         const sec = (recordedBuffer.length / recordedSampleRate).toFixed(1);
         statusMessage = lastRecognized
-          ? `인식: "${lastRecognized}"\n▶ 내 목소리 재생 중 (${sec}초)`
-          : `▶ 내 목소리 재생 중 (${sec}초)`;
+          ? `인식: "${lastRecognized}"\n🔊 내 목소리 재생 중 (${sec}초)`
+          : `🔊 내 목소리 재생 중 (${sec}초)`;
+        src.onended = () => {
+          if (currentPlaybackSrc === src) {
+            currentPlaybackSrc = null;
+            isPlayingMy = false;
+            statusMessage = `✅ 재생 완료 (${sec}초) · 다시 들으려면 누르세요.`;
+            render();
+          }
+        };
+        src.start(0);
         render();
       } catch (e) {
+        isPlayingMy = false;
         statusMessage = "재생 오류: " + (e.message || e);
         render();
       }
@@ -408,9 +447,16 @@
 
       micBtn.classList.toggle("recording", isRecording);
       micBtn.textContent = isRecording ? "⏹ 녹음 정지" : "🎙️ 내 발음 녹음";
+      myPlayBtn.classList.toggle("playing", isPlayingMy);
+      myPlayBtn.textContent = isPlayingMy ? "🔊 재생 중..." : "▶ 내 발음 듣기";
       myPlayBtn.style.opacity = recordedBuffer ? "1" : "0.55";
-      myPlayBtn.style.borderColor = recordedBuffer ? "var(--blue)" : "#e5e7eb";
-      myPlayBtn.style.color = recordedBuffer ? "var(--blue)" : "var(--text)";
+      if (!isPlayingMy) {
+        myPlayBtn.style.borderColor = recordedBuffer ? "var(--blue)" : "#e5e7eb";
+        myPlayBtn.style.color = recordedBuffer ? "var(--blue)" : "var(--text)";
+      } else {
+        myPlayBtn.style.borderColor = "#111827";
+        myPlayBtn.style.color = "#ffffff";
+      }
       countBtn.textContent = count >= 3 ? "3번 완료 ✓" : `3번 말하기 카운터 (${count} / 3)`;
 
       if (statusMessage || item.feedback) {
@@ -425,6 +471,7 @@
     }
 
     function resetItemState() {
+      stopMyPlayback();
       count = 0;
       lastRecognized = "";
       statusMessage = "";
