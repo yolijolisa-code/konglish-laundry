@@ -1,0 +1,20 @@
+{
+  "name": "내가 쓰는 문장들",
+  "short_name": "내가 쓰는 문장들",
+  "start_url": "/konglish-laundry/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "apple-touch-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
