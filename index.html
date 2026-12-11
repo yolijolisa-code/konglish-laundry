@@ -1653,9 +1653,12 @@
       if (NATIVE_DICT[key]) return NATIVE_DICT[key];
       // "잠시만요." like typed with a trailing period should still match
       // the curated entry "잠시만요" instead of falling back to machine
-      // translation.
-      const lookupKey = key.replace(/[.!?~\u2026\s]+$/, "");
-      if (lookupKey !== key && NATIVE_DICT[lookupKey]) return NATIVE_DICT[lookupKey];
+      // translation. Spacing is ignored too, so "기다려주세요" typed
+      // without a space still matches "기다려 주세요".
+      const normKey = key.replace(/[.!?~\u2026]+$/, "").replace(/\s+/g, "");
+      for (const dictKey in NATIVE_DICT) {
+        if (dictKey.replace(/\s+/g, "") === normKey) return NATIVE_DICT[dictKey];
+      }
       const [enRaw, th] = await Promise.all([translateOne(key, "en"), translateOne(key, "th")]);
       if (!enRaw && !th) return null;
       const en = NATIVE_POLISH[enRaw] || enRaw;
