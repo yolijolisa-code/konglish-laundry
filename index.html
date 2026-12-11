@@ -645,7 +645,6 @@
         <button class="speak-btn" id="mic-btn" type="button">🎙️ 내 발음 녹음</button>
         <button class="sub-btn" id="my-play-btn" type="button">▶ 내 발음 듣기</button>
       </div>
-      <button class="sub-btn" id="count-btn" type="button" style="height:46px;font-size:14px;">3번 말하고 저장 완료 (0 / 3)</button>
     </div>
   </div>
 
@@ -654,13 +653,8 @@
   <aside class="drawer" id="drawer">
     <div class="drawer-header">
       <div class="drawer-title">저장공간</div>
-      <span style="font-size:12.5px;font-weight:700;color:var(--blue);" id="storage-summary">0 / 0 완료</span>
     </div>
 
-    <div class="drawer-tabs">
-      <button class="tab-btn active" id="tab-todo" type="button">연습 중</button>
-      <button class="tab-btn" id="tab-done" type="button">저장 완료 ✓</button>
-    </div>
 
     <div class="folder-strip" id="drawer-folders"></div>
     <div class="drawer-list" id="drawer-list"></div>
@@ -768,8 +762,6 @@
     let activeFolder = "all";
     let modalFolder = "peds_greet";
     let idx = 0;
-    let count = 0;
-    let drawerTab = "todo";
     let touchStartX = 0;
     let touchStartY = 0;
     let justSwiped = false;
@@ -798,7 +790,6 @@
     const resultBox = document.getElementById("result-box");
     const micBtn = document.getElementById("mic-btn");
     const myPlayBtn = document.getElementById("my-play-btn");
-    const countBtn = document.getElementById("count-btn");
     const drawer = document.getElementById("drawer");
     const drawerBackdrop = document.getElementById("drawer-backdrop");
     const addModal = document.getElementById("add-modal");
@@ -845,9 +836,6 @@
           deleted.push(id);
           localStorage.setItem("deleted_ids", JSON.stringify(deleted));
         }
-        localStorage.removeItem("status_" + id);
-        localStorage.removeItem("status_en_" + id);
-        localStorage.removeItem("status_th_" + id);
       } catch (e) {}
 
       loadItemsFromStorage();
@@ -856,21 +844,6 @@
       resetItemState();
       render();
       renderDrawer();
-    }
-
-    function isDone(id) {
-      try {
-        if (langMode === "th") return localStorage.getItem("status_th_" + id) === "done";
-        return localStorage.getItem("status_en_" + id) === "done" || localStorage.getItem("status_" + id) === "done";
-      } catch (e) { return false; }
-    }
-
-    function setDone(id, val) {
-      try {
-        const key = langMode === "th" ? "status_th_" + id : "status_en_" + id;
-        if (val) localStorage.setItem(key, "done");
-        else localStorage.removeItem(key);
-      } catch (e) {}
     }
 
     function openDrawer() {
@@ -920,20 +893,13 @@
     function renderDrawer() {
       renderDrawerFolders();
       const scopeItems = getActiveItems();
-      const doneCount = scopeItems.filter((x) => isDone(x.id)).length;
-      const todoCount = scopeItems.length - doneCount;
-      document.getElementById("storage-summary").textContent = `${doneCount} / ${scopeItems.length} 완료`;
-      document.getElementById("tab-todo").textContent = `연습 중 (${todoCount})`;
-      document.getElementById("tab-done").textContent = `저장 완료 (${doneCount})`;
-      document.getElementById("tab-todo").classList.toggle("active", drawerTab === "todo");
-      document.getElementById("tab-done").classList.toggle("active", drawerTab === "done");
 
       const listEl = document.getElementById("drawer-list");
       listEl.innerHTML = "";
-      const filtered = scopeItems.filter((x) => (drawerTab === "done" ? isDone(x.id) : !isDone(x.id)));
+      const filtered = scopeItems;
 
       if (!filtered.length) {
-        listEl.innerHTML = `<div style="padding:20px 12px;font-size:13.5px;color:var(--sub);">${drawerTab === "done" ? "아직 저장 완료된 문장이 없어요." : "이 폴더에 연습할 문장이 없어요."}</div>`;
+        listEl.innerHTML = `<div style="padding:20px 12px;font-size:13.5px;color:var(--sub);">이 폴더에 연습할 문장이 없어요.</div>`;
         return;
       }
 
@@ -1243,10 +1209,6 @@
         myPlayBtn.style.borderColor = "#111827";
         myPlayBtn.style.color = "#ffffff";
       }
-      countBtn.textContent = count >= 3
-        ? "저장 완료 ✓"
-        : `3번 말하고 저장 완료 (${count} / 3)`;
-
       const fb = getFeedback(item);
       if (statusMessage || fb) {
         let lines = [];
@@ -1261,7 +1223,6 @@
 
     function resetItemState() {
       stopMyPlayback();
-      count = 0;
       lastRecognized = "";
       statusMessage = "";
       recordedBuffer = null;
@@ -1462,14 +1423,6 @@
 
     document.getElementById("drawer-btn").addEventListener("click", openDrawer);
     drawerBackdrop.addEventListener("click", closeDrawer);
-    document.getElementById("tab-todo").addEventListener("click", () => {
-      drawerTab = "todo";
-      renderDrawer();
-    });
-    document.getElementById("tab-done").addEventListener("click", () => {
-      drawerTab = "done";
-      renderDrawer();
-    });
 
     document.getElementById("add-open-btn").addEventListener("click", () => {
       modalFolder = activeFolder === "all" ? "peds_greet" : activeFolder;
@@ -1638,18 +1591,6 @@
 
     micBtn.addEventListener("click", toggleMicCheck);
     myPlayBtn.addEventListener("click", () => playMyRecording(false));
-
-    countBtn.addEventListener("click", () => {
-      const list = getActiveItems();
-      const item = list[idx];
-      if (!item) return;
-      count = Math.min(3, count + 1);
-      render();
-      if (count >= 3) {
-        setDone(item.id, true);
-        setTimeout(goNext, 700);
-      }
-    });
 
     function initData() {
       loadItemsFromStorage();
