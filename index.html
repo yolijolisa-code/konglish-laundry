@@ -1628,6 +1628,11 @@
     async function translateKoreanBoth(ko) {
       const key = ko.trim();
       if (NATIVE_DICT[key]) return NATIVE_DICT[key];
+      // "잠시만요." like typed with a trailing period should still match
+      // the curated entry "잠시만요" instead of falling back to machine
+      // translation.
+      const lookupKey = key.replace(/[.!?~\u2026\s]+$/, "");
+      if (lookupKey !== key && NATIVE_DICT[lookupKey]) return NATIVE_DICT[lookupKey];
       const [enRaw, th] = await Promise.all([translateOne(key, "en"), translateOne(key, "th")]);
       const en = NATIVE_POLISH[enRaw] || enRaw;
       return {
