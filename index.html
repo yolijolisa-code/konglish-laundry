@@ -297,6 +297,8 @@
     let lastRecognized = "";
     let statusMessage = "";
 
+    let autoStopTimer = null;
+
     const audioEl = document.getElementById("tts-audio");
     const counterEl = document.getElementById("counter");
     const koEl = document.getElementById("ko-text");
@@ -352,6 +354,20 @@
       });
     }
 
+    function playMyRecording() {
+      if (!myAudioUrl) {
+        statusMessage = "👉 먼저 왼쪽 '🎙️ 말하고 체크'를 눌러 말씀하신 뒤 들어보세요!";
+        render();
+        return;
+      }
+      audioEl.pause();
+      audioEl.src = myAudioUrl;
+      audioEl.play().catch((e) => {
+        statusMessage = "재생 중 문제가 발생했어요. 다시 녹음해 보세요.";
+        render();
+      });
+    }
+
     function render() {
       const list = items.filter((x) => x.native);
       if (!list.length) return;
@@ -367,8 +383,10 @@
       }
 
       micBtn.classList.toggle("recording", isRecording);
-      micBtn.textContent = isRecording ? "⏹ 말하기 끝" : "🎙️ 말하고 체크";
-      myPlayBtn.style.opacity = myAudioUrl ? "1" : "0.45";
+      micBtn.textContent = isRecording ? "⏹ 말하기 끝 (누르기)" : "🎙️ 말하고 체크";
+      myPlayBtn.style.opacity = myAudioUrl ? "1" : "0.55";
+      myPlayBtn.style.borderColor = myAudioUrl ? "var(--blue)" : "#e5e7eb";
+      myPlayBtn.style.color = myAudioUrl ? "var(--blue)" : "var(--text)";
       countBtn.textContent = count >= 3 ? "3번 완료 ✓" : `3번 말하기 카운터 (${count} / 3)`;
 
       if (statusMessage || item.feedback) {
@@ -411,6 +429,10 @@
     }
 
     function stopAllRecording() {
+      if (autoStopTimer) {
+        clearTimeout(autoStopTimer);
+        autoStopTimer = null;
+      }
       if (mediaRecorder && isRecording) {
         try { mediaRecorder.stop(); } catch (e) {}
       }
@@ -428,8 +450,6 @@
 
       if (isRecording) {
         stopAllRecording();
-        statusMessage = "인식 결과 정리 중...";
-        render();
         return;
       }
 
@@ -441,13 +461,23 @@
 
       try {
         lastRecognized = "";
-        statusMessage = "듣고 있어요... 영어로 말해 보세요!";
+        statusMessage = "🔴 듣고 있어요... 말씀하신 뒤 ⏹ 누르세요 (5초 후 자동 정지)";
         isRecording = true;
         render();
 
         mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         recordedChunks = [];
-        mediaRecorder = new MediaRecorder(mediaStream);
+
+        let options = {};
+        if (typeof MediaRecorder !== "undefined") {
+          if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("audio/mp4")) {
+            options = { mimeType: "audio/mp4" };
+          } else if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("audio/webm")) {
+            options = { mimeType: "audio/webm" };
+          }
+        }
+
+        mediaRecorder = new MediaRecorder(mediaStream, options);
         mediaRecorder.ondataavailable = (e) => {
           if (e.data && e.data.size > 0) recordedChunks.push(e.data);
         };
@@ -456,39 +486,46 @@
             mediaStream.getTracks().forEach((t) => t.stop());
             mediaStream = null;
           }
-          const mime = (mediaRecorder && mediaRecorder.mimeType) || "audio/mp4";
+          const mime = (mediaRecorder && mediaRecorder.mimeType) || options.mimeType || "audio/mp4";
           const blob = new Blob(recordedChunks, { type: mime });
           if (myAudioUrl) URL.revokeObjectURL(myAudioUrl);
           myAudioUrl = URL.createObjectURL(blob);
           isRecording = false;
-          if (!lastRecognized) {
-            statusMessage = "녹음 완료! ▶ 내 발음 듣기로 확인해 보세요.";
-          }
+          statusMessage = "✅ 녹음 완료! 방금 녹음된 내 목소리를 재생합니다.";
           render();
+          playMyRecording();
         };
-        mediaRecorder.start();
 
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SR) {
-          speechRec = new SR();
-          speechRec.lang = "en-US";
-          speechRec.interimResults = true;
-          speechRec.continuous = false;
-          speechRec.onresult = (event) => {
-            let txt = "";
-            for (let i = 0; i < event.results.length; i++) {
-              txt += event.results[i][0].transcript + " ";
-            }
-            lastRecognized = txt.trim();
-            statusMessage = `인식된 문장: "${lastRecognized}"\n(초록: 정확함 · 빨강: 뭉개짐)`;
-            render();
-          };
-          speechRec.onerror = () => {};
-          speechRec.start();
-        }
+        // start with 200ms timeslice to ensure ondataavailable fires reliably on iOS WebKit
+        mediaRecorder.start(200);
+
+        autoStopTimer = setTimeout(() => {
+          if (isRecording) stopAllRecording();
+        }, 5000);
+
+        try {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (SR) {
+            speechRec = new SR();
+            speechRec.lang = "en-US";
+            speechRec.interimResults = true;
+            speechRec.continuous = false;
+            speechRec.onresult = (event) => {
+              let txt = "";
+              for (let i = 0; i < event.results.length; i++) {
+                txt += event.results[i][0].transcript + " ";
+              }
+              lastRecognized = txt.trim();
+              statusMessage = `인식된 문장: "${lastRecognized}"\n(초록: 정확함 · 빨강: 뭉개짐)`;
+              render();
+            };
+            speechRec.onerror = () => {};
+            speechRec.start();
+          }
+        } catch (srErr) {}
       } catch (err) {
         isRecording = false;
-        statusMessage = "크롬 마이크 권한을 허용해 주세요! (주소창 왼쪽 설정 → 마이크 허용)";
+        statusMessage = "마이크 권한을 허용해 주세요: " + (err.message || err.name || "권한 거부됨");
         render();
       }
     }
@@ -523,12 +560,7 @@
     document.getElementById("next-btn").addEventListener("click", goNext);
     micBtn.addEventListener("click", toggleMicCheck);
 
-    myPlayBtn.addEventListener("click", () => {
-      if (!myAudioUrl) return;
-      audioEl.pause();
-      audioEl.src = myAudioUrl;
-      audioEl.play().catch(() => {});
-    });
+    myPlayBtn.addEventListener("click", playMyRecording);
 
     countBtn.addEventListener("click", () => {
       const list = items.filter((x) => x.native);
