@@ -584,6 +584,20 @@
       margin-left: auto;
     }
 
+    .tp-pron {
+      margin-top: 4px;
+      font-size: 13.5px;
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .tp-fail {
+      margin-top: 4px;
+      font-size: 13.5px;
+      color: #dc2626;
+      font-weight: 700;
+    }
+
     .tp-note {
       margin-top: 10px;
       font-size: 12.5px;
@@ -704,6 +718,8 @@
         <div class="translate-preview" id="translate-preview" style="display:none;">
           <div class="tp-row"><span>🇺🇸</span><span id="tp-en"></span><button class="tp-play" id="tp-en-play" type="button">🔊</button></div>
           <div class="tp-row"><span>🇹🇭</span><span id="tp-th"></span><button class="tp-play" id="tp-th-play" type="button">🔊</button></div>
+          <div class="tp-pron" id="tp-th-pron" style="display:none;"></div>
+          <div class="tp-fail" id="tp-fail" style="display:none;">번역이 안 됐어요. 인터넷을 확인하고 다시 눌러주세요.</div>
           <div class="tp-note">원어민 말투로 다듬은 번역이에요. 들어보고 마음에 들면 아래 추가하기를 눌러요.</div>
         </div>
       </div>
@@ -765,7 +781,8 @@
       "이름 불러드릴게요": { native: "I'll call your name when it's your turn.", th: "เดี๋ยวเรียกชื่อนะครับ", th_pron: "디아오 리악 츠 나 크랍", feedback_en: "when it's your turn이 ‘차례 되면’", feedback_th: "‘리악 츠’는 ‘이름을 부르다’" },
       "열 좀 재볼게요": { native: "Let me check the fever.", th: "ขอวัดไข้หน่อยครับ", th_pron: "커 왓 카이 너이 크랍", feedback_en: "Let me ~가 ‘제가 ~할게요’ 부드러운 말", feedback_th: "‘커 왓 카이’는 ‘열을 재볼게요’" },
       "카드로 할까요, 현금으로 할까요?": { native: "Would you like to pay by card or cash?", th: "จ่ายด้วยบัตรหรือเงินสดดีครับ", th_pron: "짜이 두어이 밧 르 응언 솓 디 크랍", feedback_en: "by card or cash가 ‘카드·현금’ 묻는 틀", feedback_th: "‘짜이 두어이’는 ‘~로 결제하다’" },
-      "다음에 또 오세요": { native: "See you next time.", th: "แล้วเจอกันครั้งหน้านะครับ", th_pron: "래오 쩌 깐 크랑 나 나 크랍", feedback_en: "See you next time이 ‘다음에 또 봐요’", feedback_th: "‘쩌 깐’은 ‘만나다’" }
+      "다음에 또 오세요": { native: "See you next time.", th: "แล้วเจอกันครั้งหน้านะครับ", th_pron: "래오 쩌 깐 크랑 나 나 크랍", feedback_en: "See you next time이 ‘다음에 또 봐요’", feedback_th: "‘쩌 깐’은 ‘만나다’" },
+      "의사를 기다려 주세요": { native: "Please wait for the doctor.", th: "กรุณารอคุณหมอก่อนครับ", th_pron: "까루나 러 쿤머 껀 크랍", feedback_en: "wait for the doctor가 ‘의사를 기다리다’", feedback_th: "‘러 쿤머’는 ‘의사를 기다리다’" }
     };
 
     const DEFAULT_ITEMS = [
@@ -1613,15 +1630,21 @@
     };
 
     async function translateOne(ko, tl) {
-      try {
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=ko&tl=${tl}&dt=t&q=` + encodeURIComponent(ko);
-        const res = await fetch(url);
-        if (res.ok) {
+      const hosts = ["https://translate.googleapis.com", "https://translate.google.com"];
+      for (const host of hosts) {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 8000);
+          const url = `${host}/translate_a/single?client=gtx&sl=ko&tl=${tl}&dt=t&q=` + encodeURIComponent(ko);
+          const res = await fetch(url, { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) continue;
           const data = await res.json();
-          const out = (data && data[0] && data[0].map((x) => x[0]).join("")) || "";
+          if (!Array.isArray(data)) continue;
+          const out = (data[0] && data[0].map((x) => x[0]).join("")) || "";
           if (out.trim()) return out.trim();
-        }
-      } catch (e) {}
+        } catch (e) {}
+      }
       return "";
     }
 
@@ -1634,6 +1657,7 @@
       const lookupKey = key.replace(/[.!?~\u2026\s]+$/, "");
       if (lookupKey !== key && NATIVE_DICT[lookupKey]) return NATIVE_DICT[lookupKey];
       const [enRaw, th] = await Promise.all([translateOne(key, "en"), translateOne(key, "th")]);
+      if (!enRaw && !th) return null;
       const en = NATIVE_POLISH[enRaw] || enRaw;
       return {
         native: en || key,
@@ -1653,10 +1677,24 @@
       trBtn.disabled = true;
       trBtn.textContent = "번역 중...";
       const res = await translateKoreanBoth(ko);
+      document.getElementById("translate-preview").style.display = "block";
+      if (!res) {
+        pendingTranslation = null;
+        document.getElementById("tp-en").textContent = "";
+        document.getElementById("tp-th").textContent = "";
+        document.getElementById("tp-th-pron").style.display = "none";
+        document.getElementById("tp-fail").style.display = "block";
+        trBtn.disabled = false;
+        trBtn.textContent = "🌐 원어민으로 번역";
+        return null;
+      }
       pendingTranslation = { ko, ...res };
+      document.getElementById("tp-fail").style.display = "none";
       document.getElementById("tp-en").textContent = res.native;
       document.getElementById("tp-th").textContent = res.th;
-      document.getElementById("translate-preview").style.display = "block";
+      const pronEl = document.getElementById("tp-th-pron");
+      if (res.th_pron) { pronEl.textContent = "[" + res.th_pron + "]"; pronEl.style.display = "block"; }
+      else pronEl.style.display = "none";
       trBtn.disabled = false;
       trBtn.textContent = "🌐 원어민으로 번역";
       return pendingTranslation;
@@ -1688,6 +1726,16 @@
       const res = (pendingTranslation && pendingTranslation.ko === ko)
         ? pendingTranslation
         : await translateKoreanBoth(ko);
+      if (!res) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "추가하기";
+        document.getElementById("translate-preview").style.display = "block";
+        document.getElementById("tp-en").textContent = "";
+        document.getElementById("tp-th").textContent = "";
+        document.getElementById("tp-th-pron").style.display = "none";
+        document.getElementById("tp-fail").style.display = "block";
+        return;
+      }
 
       const newItem = {
         id: "custom_" + Date.now(),
