@@ -992,51 +992,93 @@
       return audioCtx;
     }
 
-    function speakWithSpeechSynthesis(text, lang) {
+    function getSpeechVoices() {
+      return new Promise((resolve) => {
+        if (!("speechSynthesis" in window)) return resolve([]);
+        const done = () => resolve(window.speechSynthesis.getVoices() || []);
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (voices.length) return done();
+        let finished = false;
+        const finish = () => { if (!finished) { finished = true; done(); } };
+        window.speechSynthesis.addEventListener("voiceschanged", finish, { once: true });
+        setTimeout(finish, 800);
+      });
+    }
+
+    // Device voice first: it is the only path that works without the
+    // Google TTS file. Returns true only when a matching voice exists
+    // and speaking actually starts; otherwise the caller tries audio.
+    async function speakWithSpeechSynthesis(text, lang, onResult) {
       if (!("speechSynthesis" in window)) return false;
+      const want = lang === "th" ? "th" : "en";
+      const voices = await getSpeechVoices();
+      const voice = voices.find((v) => (v.lang || "").toLowerCase().startsWith(want))
+        || voices.find((v) => (v.lang || "").toLowerCase().startsWith(want + "-"));
+      if (!voice) return false;
       try {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
         u.lang = lang === "th" ? "th-TH" : "en-US";
+        u.voice = voice;
         u.rate = lang === "th" ? 0.88 : 0.95;
+        let started = false;
+        u.onstart = () => { started = true; if (onResult) onResult(true); };
+        u.onend = () => { statusMessage = ""; render(); };
+        u.onerror = () => { if (!started && onResult) onResult(false); statusMessage = ""; render(); };
         window.speechSynthesis.speak(u);
+        // If onstart never fires within 1s, treat it as a silent failure.
+        setTimeout(() => { if (!started && onResult) onResult(false); }, 1000);
         return true;
       } catch (e) { return false; }
     }
 
     let ttsFallbackTimer = null;
 
-    function playTTS(text) {
+    async function playTTS(text) {
       if (!text) return;
       audioEl.pause();
       const clean = text.split("/")[0].trim();
       const tl = langMode === "th" ? "th" : "en";
-      const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${tl}&client=tw-ob&q=` + encodeURIComponent(clean);
       if (ttsFallbackTimer) { clearTimeout(ttsFallbackTimer); ttsFallbackTimer = null; }
-      let fellBack = false;
-      const fallback = () => {
-        if (fellBack) return; fellBack = true;
-        const ok = speakWithSpeechSynthesis(clean, tl);
-        statusMessage = ok ? "🔊 발음 재생 중..." : "발음 재생에 실패했어요. 소리가 켜져 있는지 확인해 주세요.";
+      statusMessage = "🔊 발음 재생 중...";
+      render();
+      // 1) Device voice first, with a real voice check.
+      let deviceTried = false;
+      const deviceOk = await new Promise((resolve) => {
+        speakWithSpeechSynthesis(clean, tl, (ok) => resolve(ok)).then((started) => {
+          deviceTried = true;
+          if (!started) resolve(false);
+        });
+      });
+      if (deviceOk) return;
+      if (deviceTried) {
+        // Device voice existed but never started: still try Google audio
+        // below instead of stopping here.
+      }
+      // 2) Google TTS audio, with real progress detection: iOS can report
+      // paused=false while nothing actually plays, so check currentTime.
+      const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${tl}&client=tw-ob&q=` + encodeURIComponent(clean);
+      let finished = false;
+      const fail = () => {
+        if (finished) return; finished = true;
+        try { audioEl.pause(); } catch (e) {}
+        statusMessage = "발음 재생에 실패했어요. 무음 스위치가 꺼져 있고 볼륨이 켜져 있는지 확인해 주세요.";
         render();
       };
-      // audioEl.play() can resolve on iOS even when the file never plays,
-      // so also fall back on load errors and on no playback after 1.2s.
-      audioEl.onerror = fallback;
-      audioEl.onstalled = fallback;
+      audioEl.onerror = fail;
+      audioEl.onstalled = fail;
+      audioEl.onended = () => { statusMessage = ""; render(); };
       audioEl.onplaying = () => { if (ttsFallbackTimer) { clearTimeout(ttsFallbackTimer); ttsFallbackTimer = null; } };
       audioEl.src = ttsUrl;
       audioEl.load();
-      const playPromise = audioEl.play();
-      if (playPromise && playPromise.catch) {
-        playPromise.catch(fallback);
-      }
+      try {
+        await audioEl.play();
+      } catch (e) { fail(); return; }
       ttsFallbackTimer = setTimeout(() => {
-        if (!audioEl.paused && !audioEl.ended) return;
-        fallback();
-      }, 1200);
-      statusMessage = "🔊 발음 재생 중...";
-      render();
+        // Playing for real only if time actually advances.
+        if (!audioEl.paused && !audioEl.ended && audioEl.currentTime > 0.05) return;
+        fail();
+      }, 1500);
     }
 
     function stopMyPlayback() {
