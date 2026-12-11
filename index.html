@@ -686,6 +686,10 @@
       { id: "daily", label: "💬 일상" },
       { id: "dining", label: "☕ 식당·카페" },
       { id: "work", label: "🏥 일·클리닉" },
+      { id: "peds_greet", label: "🧒 소아과·인사·접수" },
+      { id: "peds_symptom", label: "🤒 소아과·증상 묻기" },
+      { id: "peds_care", label: "🩺 소아과·진료 안내" },
+      { id: "peds_pay", label: "💳 소아과·결제·예약" },
       { id: "move", label: "🏠 집·이동" },
       { id: "love", label: "❤️ 연인·가족" },
       { id: "shop", label: "🛒 쇼핑·결제" },
@@ -752,11 +756,36 @@
 
       { id: "item_call_1", folder: "call", ko: "목소리가 잘 안 들려요", native: "You're breaking up a little.", th: "เสียงไม่ค่อยชัดครับ", th_pron: "씨앙 마이 커이 찻 크랍", feedback_en: "breaking up이 ‘통화 끊기다’는 표현", feedback_th: "‘씨앙 마이 커이 찻’은 ‘소리가 잘 안 들려요’" },
       { id: "item_call_2", folder: "call", ko: "문 앞에 두고 가 주세요", native: "Just leave it at the door, please.", th: "วางไว้หน้าประตูได้เลยครับ", th_pron: "왕 와이 나 쁘라뚜 다이 러이 크랍", feedback_en: "leave it at the door가 ‘문 앞에 두다’는 부탁", feedback_th: "‘왕 와이 나 쁘라뚜’는 ‘문 앞에 두세요’" },
-      { id: "item_call_3", folder: "call", ko: "잠시 뒤에 다시 걸게요", native: "I'll call you right back.", th: "เดี๋ยวโทรกลับนะครับ", th_pron: "디아오 토 끌랍 나 크랍", feedback_en: "call right back이 ‘바로 다시 걸다’는 말", feedback_th: "‘디아오 토 끌랍’은 ‘잠시 뒤 다시 걸게요’" }
+      { id: "item_call_3", folder: "call", ko: "잠시 뒤에 다시 걸게요", native: "I'll call you right back.", th: "เดี๋ยวโทรกลับนะครับ", th_pron: "디아오 토 끌랍 나 크랍", feedback_en: "call right back이 ‘바로 다시 걸다’는 말", feedback_th: "‘디아오 토 끌랍’은 ‘잠시 뒤 다시 걸게요’" },
+
+      { id: "item_peds_01", folder: "peds_greet", ko: "안녕하세요, 어서 오세요", native: "Hello, welcome.", th: "สวัสดีครับ ยินดีต้อนรับครับ", th_pron: "싸왓디 크랍 인디 톤랍 크랍", feedback_en: "Hello, welcome이 반갑게 맞이하는 첫 마디", feedback_th: "‘싸왓디’는 태국 인사, ‘인디 톤랍’은 ‘환영해요’" },
+      { id: "item_peds_02", folder: "peds_greet", ko: "오늘 어떻게 오셨어요?", native: "How can I help you today?", th: "วันนี้มาทำอะไรครับ", th_pron: "완 니 마 탐 아라이 크랍", feedback_en: "How can I help가 응대 시작의 정석 틀", feedback_th: "‘완 니 마 탐 아라이’는 ‘오늘 무슨 일로 오셨어요’" },
+      { id: "item_peds_03", folder: "peds_greet", ko: "아이 이름이 어떻게 돼요?", native: "What is your child's name?", th: "น้องชื่ออะไรครับ", th_pron: "넝 츠 아라이 크랍", feedback_en: "What is ~'s name이 이름 묻는 기본 틀", feedback_th: "‘넝 츠 아라이’는 ‘아이 이름이 뭐예요’" },
+      { id: "item_peds_04", folder: "peds_greet", ko: "아이가 몇 살이에요?", native: "How old is your child?", th: "น้องอายุเท่าไหร่ครับ", th_pron: "넝 아유 타오라이 크랍", feedback_en: "How old is ~가 나이 묻는 기본 틀", feedback_th: "‘넝 아유 타오라이’는 ‘아이 나이가 몇 살이에요’" },
+      { id: "item_peds_05", folder: "peds_greet", ko: "처음 오셨어요?", native: "Is this your first visit?", th: "มาที่นี่ครั้งแรกไหมครับ", th_pron: "마 티니 크랑 랙 마이 크랍", feedback_en: "first visit이 ‘처음 오셨는지’ 묻는 말", feedback_th: "‘크랑 랙’은 ‘처음’이라는 뜻" },
+      { id: "item_peds_06", folder: "peds_greet", ko: "신분증이나 보험카드 좀 보여주세요", native: "Could I see your ID or insurance card, please?", th: "ขอดูบัตรประชาชนหรือบัตรประกันหน่อยครับ", th_pron: "커 두 밧 쁘라차촌 르 밧 쁘라깐 너이 크랍", feedback_en: "Could I see ~가 정중하게 보여달라는 틀", feedback_th: "‘커 두’는 ‘보여달라’는 정중한 부탁" },
+      { id: "item_peds_07", folder: "peds_symptom", ko: "어디가 아파요?", native: "Where does it hurt?", th: "เจ็บตรงไหนครับ", th_pron: "쳅 뜨롱 나이 크랍", feedback_en: "Where does it hurt가 아픈 곳 묻는 기본 틀", feedback_th: "‘쳅 뜨롱 나이’는 ‘어디가 아파요’" },
+      { id: "item_peds_08", folder: "peds_symptom", ko: "열이 있나요?", native: "Does your child have a fever?", th: "มีไข้ไหมครับ", th_pron: "미 카이 마이 크랍", feedback_en: "have a fever가 ‘열이 있다’는 표현", feedback_th: "‘미 카이’는 ‘열이 있어요’" },
+      { id: "item_peds_09", folder: "peds_symptom", ko: "언제부터 아팠어요?", native: "When did it start?", th: "เริ่มเป็นตั้งแต่เมื่อไหร่ครับ", th_pron: "럼 뺀 땅태 므아라이 크랍", feedback_en: "When did it start가 ‘언제부터’ 묻는 틀", feedback_th: "‘럼 뺀 땅태 므아라이’는 ‘언제부터 시작됐어요’" },
+      { id: "item_peds_10", folder: "peds_symptom", ko: "기침이나 콧물이 나요?", native: "Is there coughing or a runny nose?", th: "มีไอหรือน้ำมูกไหมครับ", th_pron: "미 아이 르 남묵 마이 크랍", feedback_en: "coughing or a runny nose가 기침·콧물 묻는 말", feedback_th: "‘아이’는 기침, ‘남묵’은 콧물" },
+      { id: "item_peds_11", folder: "peds_symptom", ko: "토하거나 설사했어요?", native: "Has your child vomited or had diarrhea?", th: "มีอาเจียนหรือท้องเสียไหมครับ", th_pron: "미 아찌안 르 텅씨아 마이 크랍", feedback_en: "vomited or had diarrhea가 토·설사 묻는 말", feedback_th: "‘아찌안’은 토, ‘텅씨아’는 설사" },
+      { id: "item_peds_12", folder: "peds_symptom", ko: "밥은 잘 먹어요?", native: "Is your child eating well?", th: "กินข้าวได้ไหมครับ", th_pron: "낀 카오 다이 마이 크랍", feedback_en: "eating well이 ‘밥 잘 먹는지’ 묻는 말", feedback_th: "‘낀 카오 다이 마이’는 ‘밥 먹을 수 있어요?’" },
+      { id: "item_peds_13", folder: "peds_care", ko: "잠시만 기다려 주세요", native: "Please wait a moment.", th: "รอสักครู่นะครับ", th_pron: "러 싹 크루 나 크랍", feedback_en: "wait a moment이 ‘잠시 기다리다’는 정중한 말", feedback_th: "‘러 싹 크루’는 ‘잠시만 기다려요’" },
+      { id: "item_peds_14", folder: "peds_care", ko: "진료실로 들어오세요", native: "Please come into the examination room.", th: "เชิญเข้าห้องตรวจครับ", th_pron: "천 카오 헝 뜨릇 크랍", feedback_en: "come into ~가 ‘들어가세요’ 안내하는 말", feedback_th: "‘천 카오 헝 뜨릇’은 ‘진료실로 들어오세요’" },
+      { id: "item_peds_15", folder: "peds_care", ko: "아이 체온을 재볼게요", native: "I'll take your child's temperature.", th: "ขอวัดไข้น้องหน่อยครับ", th_pron: "커 왓 카이 넝 너이 크랍", feedback_en: "take temperature가 ‘체온을 재다’는 표현", feedback_th: "‘커 왓 카이’는 ‘열을 재볼게요’" },
+      { id: "item_peds_16", folder: "peds_care", ko: "의사 선생님이 곧 오실 거예요", native: "The doctor will be with you shortly.", th: "คุณหมอจะมาในไม่ช้าครับ", th_pron: "쿤머 짜 마 나이 마이 차 크랍", feedback_en: "will be with you shortly가 ‘곧 오실 거예요’", feedback_th: "‘쿤머 짜 마 나이 마이 차’는 ‘의사 선생님이 곧 오셔요’" },
+      { id: "item_peds_17", folder: "peds_care", ko: "걱정하지 마세요", native: "Please don't worry.", th: "ไม่ต้องกังวลนะครับ", th_pron: "마이 떵 깡원 나 크랍", feedback_en: "don't worry가 ‘걱정 마세요’ 다독이는 말", feedback_th: "‘마이 떵 깡원’은 ‘걱정하지 마세요’" },
+      { id: "item_peds_18", folder: "peds_care", ko: "아이를 꼭 안아주세요", native: "Please hold your child close.", th: "ช่วยอุ้มน้องไว้แน่นๆ นะครับ", th_pron: "추어이 움 넝 와이 낸낸 나 크랍", feedback_en: "hold close가 ‘꼭 안아주세요’는 부탁", feedback_th: "‘움 넝 와이 낸낸’은 ‘아이를 꼭 안아주세요’" },
+      { id: "item_peds_19", folder: "peds_pay", ko: "계산은 여기서 하시면 돼요", native: "You can pay here.", th: "ชำระเงินตรงนี้ได้เลยครับ", th_pron: "참라 응언 뜨롱 니 다이 러이 크랍", feedback_en: "You can pay here가 ‘여기서 계산하세요’ 안내", feedback_th: "‘참라 응언 뜨롱 니’는 ‘여기서 결제하세요’" },
+      { id: "item_peds_20", folder: "peds_pay", ko: "약은 약국에서 받으세요", native: "You can pick up the medicine at the pharmacy.", th: "รับยาที่ร้านขายยาได้เลยครับ", th_pron: "랍 야 티 란 카이 야 다이 러이 크랍", feedback_en: "pick up the medicine가 ‘약을 받다’는 표현", feedback_th: "‘랍 야 티 란 카이 야’는 ‘약국에서 약 받으세요’" },
+      { id: "item_peds_21", folder: "peds_pay", ko: "다음 예약은 언제 오시겠어요?", native: "When would you like your next appointment?", th: "นัดครั้งหน้าวันไหนดีครับ", th_pron: "낫 크랑 나 완 나이 디 크랍", feedback_en: "next appointment가 ‘다음 예약’ 묻는 틀", feedback_th: "‘낫 크랑 나’는 ‘다음 예약은 언제’" },
+      { id: "item_peds_22", folder: "peds_pay", ko: "약은 하루 세 번 먹이세요", native: "Please give the medicine three times a day.", th: "ให้ยาลูกวันละสามครั้งนะครับ", th_pron: "하이 야 룩 완라 쌈 크랑 나 크랍", feedback_en: "three times a day가 ‘하루 세 번’ 복용 안내", feedback_th: "‘완라 쌈 크랑’은 ‘하루 세 번’" },
+      { id: "item_peds_23", folder: "peds_pay", ko: "열이 다시 나면 전화 주세요", native: "If the fever comes back, please call us.", th: "ถ้ามีไข้ขึ้นอีก โทรมาหาเราได้นะครับ", th_pron: "타 미 카이 큰 익 토 마 하 라오 다이 나 크랍", feedback_en: "If ~ comes back, call us가 ‘다시 나면 전화 주세요’", feedback_th: "‘타 미 카이 큰 익’은 ‘열이 다시 나면’" },
+      { id: "item_peds_24", folder: "peds_pay", ko: "오늘 와주셔서 감사합니다, 안녕히 가세요", native: "Thank you for coming today. Goodbye.", th: "ขอบคุณที่มาวันนี้ครับ สวัสดีครับ", th_pron: "컵쿤 티 마 완 니 크랍 싸왓디 크랍", feedback_en: "Thank you for coming이 ‘와주셔서 감사해요’ 인사", feedback_th: "‘컵쿤 티 마’는 ‘와주셔서 감사해요’" },
     ];
 
     let allItems = [];
-    let langMode = "en"; // en | th
+    let langMode = "th"; // en | th
     let activeFolder = "all";
     let modalFolder = "daily";
     let idx = 0;
