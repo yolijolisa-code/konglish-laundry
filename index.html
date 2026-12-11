@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>콩글리쉬 세탁소</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #111827;
+      --sub: #8e8e93;
+      --blue: #0066ff;
+      --red: #dc2626;
+      --green: #16a34a;
+      --dot-off: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      overflow: hidden;
+    }
+
+    .screen {
+      height: 100%;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: max(20px, env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+    }
+
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sub);
+    }
+
+    .skip-btn {
+      border: 0;
+      background: transparent;
+      color: var(--sub);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 4px;
+      cursor: pointer;
+    }
+
+    .center-stage {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .ko-text {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--sub);
+      word-break: keep-all;
+    }
+
+    .en-text {
+      font-size: 27px;
+      font-weight: 800;
+      line-height: 1.32;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      word-break: keep-all;
+    }
+
+    .word-ok { color: var(--green); }
+    .word-miss { color: var(--red); text-decoration: underline; }
+
+    .listen-hint {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--blue);
+      opacity: 0.85;
+    }
+
+    .result-box {
+      width: 100%;
+      background: #f3f4f6;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #374151;
+      text-align: left;
+      white-space: pre-line;
+    }
+
+    .bottom-area {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 2px;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--dot-off);
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .dot.on {
+      background: var(--blue);
+      transform: scale(1.15);
+    }
+
+    .btn-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .speak-btn {
+      width: 100%;
+      height: 54px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .speak-btn.recording {
+      background: var(--red);
+    }
+
+    .speak-btn.done {
+      background: #111827;
+    }
+
+    .sub-btn {
+      width: 100%;
+      height: 54px;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .speak-btn:active, .sub-btn:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body>
+  <div class="screen">
+    <div class="top-bar">
+      <button class="skip-btn" id="prev-btn" type="button">← 이전</button>
+      <span id="counter">1 / 1</span>
+      <button class="skip-btn" id="next-btn" type="button">다음 →</button>
+    </div>
+
+    <div class="center-stage" id="sentence-area">
+      <div class="ko-text" id="ko-text"></div>
+      <div class="en-text" id="en-text"></div>
+      <div class="listen-hint" id="listen-hint">문장을 누르면 발음이 나와요</div>
+      <div class="result-box" id="result-box" style="display:none;"></div>
+    </div>
+
+    <div class="bottom-area">
+      <div class="dots">
+        <div class="dot" id="dot-1"></div>
+        <div class="dot" id="dot-2"></div>
+        <div class="dot" id="dot-3"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="speak-btn" id="mic-btn" type="button">🎙️ 말하고 체크</button>
+        <button class="sub-btn" id="my-play-btn" type="button">▶ 내 발음 듣기</button>
+      </div>
+      <button class="sub-btn" id="count-btn" type="button" style="height:46px;font-size:14px;">3번 말하기 카운터 (0 / 3)</button>
+    </div>
+  </div>
+
+  <audio id="tts-audio" preload="none"></audio>
+
+  <script>
+    let items = [];
+    let idx = 0;
+    let count = 0;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let justSwiped = false;
+
+    let isRecording = false;
+    let mediaRecorder = null;
+    let mediaStream = null;
+    let recordedChunks = [];
+    let myAudioUrl = null;
+    let speechRec = null;
+    let lastRecognized = "";
+    let statusMessage = "";
+
+    const audioEl = document.getElementById("tts-audio");
+    const counterEl = document.getElementById("counter");
+    const koEl = document.getElementById("ko-text");
+    const enEl = document.getElementById("en-text");
+    const resultBox = document.getElementById("result-box");
+    const micBtn = document.getElementById("mic-btn");
+    const myPlayBtn = document.getElementById("my-play-btn");
+    const countBtn = document.getElementById("count-btn");
+
+    function playTTS(text) {
+      if (!text) return;
+      audioEl.pause();
+      audioEl.src = "api/tts?q=" + encodeURIComponent(text);
+      audioEl.play().catch(() => {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "en-US";
+          u.rate = 0.95;
+          window.speechSynthesis.speak(u);
+        }
+      });
+    }
+
+    function normalizeWords(str) {
+      return (str || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9'\s]/g, "")
+        .split(/\s+/)
+        .filter(Boolean);
+    }
+
+    function renderComparison(target, recognized) {
+      if (!recognized) {
+        enEl.textContent = target;
+        return;
+      }
+      const recSet = new Set(normalizeWords(recognized));
+      const tokens = target.split(/(\s+)/);
+      enEl.innerHTML = "";
+      tokens.forEach((tok) => {
+        if (/^\s+$/.test(tok)) {
+          enEl.appendChild(document.createTextNode(tok));
+          return;
+        }
+        const clean = tok.toLowerCase().replace(/[^a-z0-9']/g, "");
+        const span = document.createElement("span");
+        span.textContent = tok;
+        span.className = recSet.has(clean) ? "word-ok" : "word-miss";
+        enEl.appendChild(span);
+      });
+    }
+
+    function render() {
+      const list = items.filter((x) => x.native);
+      if (!list.length) return;
+      if (idx >= list.length) idx = 0;
+      const item = list[idx];
+
+      counterEl.textContent = `${idx + 1} / ${list.length}`;
+      koEl.textContent = item.ko;
+      renderComparison(item.native, lastRecognized);
+
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById(`dot-${i}`).classList.toggle("on", i <= count);
+      }
+
+      micBtn.classList.toggle("recording", isRecording);
+      micBtn.textContent = isRecording ? "⏹ 말하기 끝" : "🎙️ 말하고 체크";
+      myPlayBtn.style.opacity = myAudioUrl ? "1" : "0.45";
+      countBtn.textContent = count >= 3 ? "3번 완료 ✓" : `3번 말하기 카운터 (${count} / 3)`;
+
+      if (statusMessage || item.feedback) {
+        let lines = [];
+        if (statusMessage) lines.push(statusMessage);
+        if (item.feedback) lines.push(item.feedback);
+        resultBox.textContent = lines.join("\n\n");
+        resultBox.style.display = "block";
+      } else {
+        resultBox.style.display = "none";
+      }
+    }
+
+    function resetItemState() {
+      count = 0;
+      lastRecognized = "";
+      statusMessage = "";
+      if (myAudioUrl) {
+        URL.revokeObjectURL(myAudioUrl);
+        myAudioUrl = null;
+      }
+    }
+
+    function goPrev() {
+      stopAllRecording();
+      const list = items.filter((x) => x.native);
+      if (!list.length) return;
+      idx = (idx - 1 + list.length) % list.length;
+      resetItemState();
+      render();
+    }
+
+    function goNext() {
+      stopAllRecording();
+      const list = items.filter((x) => x.native);
+      if (!list.length) return;
+      idx = (idx + 1) % list.length;
+      resetItemState();
+      render();
+    }
+
+    function stopAllRecording() {
+      if (mediaRecorder && isRecording) {
+        try { mediaRecorder.stop(); } catch (e) {}
+      }
+      if (speechRec) {
+        try { speechRec.stop(); } catch (e) {}
+        speechRec = null;
+      }
+      isRecording = false;
+    }
+
+    async function toggleMicCheck() {
+      const list = items.filter((x) => x.native);
+      const item = list[idx];
+      if (!item) return;
+
+      if (isRecording) {
+        stopAllRecording();
+        statusMessage = "인식 결과 정리 중...";
+        render();
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusMessage = "이 화면에서는 마이크가 막혀 있어요. 우측 상단 ··· → 공유 → 링크를 Safari에서 열어 사용해 주세요!";
+        render();
+        return;
+      }
+
+      try {
+        lastRecognized = "";
+        statusMessage = "듣고 있어요... 영어로 말해 보세요!";
+        isRecording = true;
+        render();
+
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(mediaStream);
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          if (mediaStream) {
+            mediaStream.getTracks().forEach((t) => t.stop());
+            mediaStream = null;
+          }
+          const mime = (mediaRecorder && mediaRecorder.mimeType) || "audio/mp4";
+          const blob = new Blob(recordedChunks, { type: mime });
+          if (myAudioUrl) URL.revokeObjectURL(myAudioUrl);
+          myAudioUrl = URL.createObjectURL(blob);
+          isRecording = false;
+          if (!lastRecognized) {
+            statusMessage = "녹음 완료! ▶ 내 발음 듣기로 확인해 보세요.";
+          }
+          render();
+        };
+        mediaRecorder.start();
+
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SR) {
+          speechRec = new SR();
+          speechRec.lang = "en-US";
+          speechRec.interimResults = true;
+          speechRec.continuous = false;
+          speechRec.onresult = (event) => {
+            let txt = "";
+            for (let i = 0; i < event.results.length; i++) {
+              txt += event.results[i][0].transcript + " ";
+            }
+            lastRecognized = txt.trim();
+            statusMessage = `인식된 문장: "${lastRecognized}"\n(초록: 정확함 · 빨강: 뭉개짐)`;
+            render();
+          };
+          speechRec.onerror = () => {};
+          speechRec.start();
+        }
+      } catch (err) {
+        isRecording = false;
+        statusMessage = "마이크 권한이 막혀 있어요. 우측 상단 ··· → 공유 → 링크를 Safari에서 열어 주세요!";
+        render();
+      }
+    }
+
+    const screenEl = document.querySelector(".screen");
+    screenEl.addEventListener("touchstart", (e) => {
+      if (!e.touches || !e.touches.length) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    screenEl.addEventListener("touchend", (e) => {
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        justSwiped = true;
+        setTimeout(() => { justSwiped = false; }, 250);
+        if (dx < 0) goNext();
+        else goPrev();
+      }
+    }, { passive: true });
+
+    document.getElementById("sentence-area").addEventListener("click", () => {
+      if (justSwiped) return;
+      const list = items.filter((x) => x.native);
+      const item = list[idx];
+      if (item) playTTS(item.native);
+    });
+
+    document.getElementById("prev-btn").addEventListener("click", goPrev);
+    document.getElementById("next-btn").addEventListener("click", goNext);
+    micBtn.addEventListener("click", toggleMicCheck);
+
+    myPlayBtn.addEventListener("click", () => {
+      if (!myAudioUrl) return;
+      audioEl.pause();
+      audioEl.src = myAudioUrl;
+      audioEl.play().catch(() => {});
+    });
+
+    countBtn.addEventListener("click", () => {
+      const list = items.filter((x) => x.native);
+      const item = list[idx];
+      if (!item) return;
+      count = Math.min(3, count + 1);
+      render();
+      if (count >= 3) {
+        fetch("api/status", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: item.id, status: "done" }),
+        }).catch(() => {});
+        setTimeout(goNext, 700);
+      }
+    });
+
+    function initData(data) {
+      if (!data) return;
+      items = (data.items || []).filter((x) => x.native);
+      idx = 0;
+      resetItemState();
+      render();
+    }
+
+    if (window.initialData) {
+      initData(window.initialData);
+    } else {
+      fetch("api/load").then((r) => r.json()).then(initData).catch(() => {});
+    }
+  </script>
+</body>
+</html>
