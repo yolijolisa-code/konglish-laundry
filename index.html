@@ -212,6 +212,25 @@
       text-align: center;
     }
 
+    .heard-box {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.8;
+      color: #374151;
+      text-align: center;
+    }
+
+    .heard-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--sub);
+      margin-bottom: 4px;
+    }
+
     .fb-status {
       font-weight: 700;
       color: var(--blue);
@@ -625,6 +644,27 @@
       font-weight: 700;
     }
 
+    .hp-ko-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .hp-ko-row > span:first-child {
+      font-weight: 800;
+      color: var(--sub);
+      font-size: 13.5px;
+      flex-shrink: 0;
+    }
+
+    .hp-ko-row #hp-ko {
+      font-weight: 800;
+    }
+
     .tp-fail {
       margin-top: 4px;
       font-size: 13.5px;
@@ -670,6 +710,7 @@
       <div class="en-text" id="en-text"></div>
       <div class="listen-hint" id="listen-hint" style="display:none;">문장을 누르면 발음이 나와요 · 좌우 밀기</div>
       <div class="result-box" id="result-box" style="display:none;"></div>
+      <div class="heard-box" id="heard-box" style="display:none;"></div>
     </div>
 
     <div class="bottom-area">
@@ -711,6 +752,15 @@
           <div class="tp-pron" id="tp-th-pron" style="display:none;"></div>
           <div class="tp-fail" id="tp-fail" style="display:none;">번역이 안 됐어요. 인터넷을 확인하고 다시 눌러주세요.</div>
           <div class="tp-note">원어민 말투로 다듬은 번역이에요. 들어보고 마음에 들면 아래 추가하기를 눌러요.</div>
+        </div>
+        <button class="btn-translate" id="add-speak-th" type="button">🎙️ 태국어로 말하기</button>
+        <div class="translate-preview" id="heard-preview" style="display:none;">
+          <div class="tp-row"><span>🇹🇭</span><span id="hp-th"></span><button class="tp-play" id="hp-th-play" type="button">🔊</button></div>
+          <div class="hp-ko-row"><span>한국어로:</span><span id="hp-ko"></span></div>
+          <div class="tp-row" id="hp-en-row"><span>🇺🇸</span><span id="hp-en"></span><button class="tp-play" id="hp-en-play" type="button">🔊</button></div>
+          <div class="tp-pron" id="hp-th-pron" style="display:none;"></div>
+          <div class="tp-fail" id="hp-fail" style="display:none;"></div>
+          <div class="tp-note">들은 그대로 저장돼요. 한국어로 어떻게 번역되는지 확인하고 아래 추가하기를 눌러요.</div>
         </div>
       </div>
       <div class="modal-actions">
@@ -756,7 +806,7 @@
     const DEFAULT_ITEMS = [
 
 
-      { id: "item_3rd_floor", folder: "peds_care", ko: "3층 좀 다녀올게", native: "I'm gonna run up to the 3rd floor real quick.", th: "เดี๋ยวขึ้นไปชั้นสามแป๊บนะครับ", th_pron: "디아오 큰 빠이 찬 쌈 뺍 나 크랍", feedback_en: "gonna=~할 거야 · run up=후딱 올라가다 · 3rd floor=3층 · real quick=아주 빨리", feedback_th: "디아오=잠깐 · 큰 빠이=올라가다 · 찬 쌈=3층 · 뺍=아주 잠깐 · 나=부드러운 끝말" },
+      { id: "item_3rd_floor", folder: "peds_care", ko: "3층 좀 다녀올게", native: "I'm gonna run up to the 3rd floor real quick.", th: "เดี๋ยวขึ้นไปชั้นสามแป๊บนะครับ", th_pron: "디아오 큰 빠이 찬 쌈 뺍 나 크랍", th_chunks: "เดี๋ยว|ขึ้น|ไป|ชั้น|สาม|แป๊บ|นะ|ครับ", feedback_en: "gonna=~할 거야 · run up=후딱 올라가다 · 3rd floor=3층 · real quick=아주 빨리", feedback_th: "디아오=잠깐 · 큰 빠이=올라가다 · 찬 쌈=3층 · 뺍=아주 잠깐 · 나=부드러운 끝말" },
 
 
 
@@ -765,28 +815,28 @@
 
 
 
-      { id: "item_peds_01", folder: "peds_greet", ko: "안녕하세요, 어디가 아파서 오셨어요?", native: "Hello. What brings you in today?", th: "สวัสดีครับ วันนี้น้องเป็นอะไรครับ", th_pron: "싸왓디 크랍 완 니 넝 뺀 아라이 크랍", feedback_en: "What brings you in=무슨 일로 오셨어요 · today=오늘", feedback_th: "싸왓디=안녕하세요 · 완 니=오늘 · 넝=아이 · 뺀 아라이=어떻게 아파요" },
-      { id: "item_peds_03", folder: "peds_greet", ko: "아이 이름이 어떻게 돼요?", native: "What is your child's name?", th: "น้องชื่ออะไรครับ", th_pron: "넝 츠 아라이 크랍", feedback_en: "What=무엇 · your child's name=아이 이름", feedback_th: "넝=아이 · 츠=이름 · 아라이=뭐" },
-      { id: "item_peds_04", folder: "peds_greet", ko: "아이가 몇 살이에요?", native: "How old is your child?", th: "น้องอายุเท่าไหร่ครับ", th_pron: "넝 아유 타오라이 크랍", feedback_en: "How old=몇 살 · your child=아이", feedback_th: "넝=아이 · 아유=나이 · 타오라이=몇" },
-      { id: "item_peds_05", folder: "peds_greet", ko: "처음 오셨어요?", native: "Is this your first visit?", th: "มาที่นี่ครั้งแรกไหมครับ", th_pron: "마 티니 크랑 랙 마이 크랍", feedback_en: "first visit=첫 방문", feedback_th: "마 티니=여기에 오다 · 크랑 랙=처음 · 마이=~인가요" },
-      { id: "item_peds_06", folder: "peds_greet", ko: "신분증이나 보험카드 좀 보여주세요", native: "Could I see your ID or insurance card, please?", th: "ขอดูบัตรประชาชนหรือบัตรประกันหน่อยครับ", th_pron: "커 두 밧 쁘라차촌 르 밧 쁘라깐 너이 크랍", feedback_en: "Could I see=보여주실 수 있나요 · ID=신분증 · insurance card=보험카드", feedback_th: "커 두=보여주세요 · 밧 쁘라차촌=신분증 · 르=또는 · 밧 쁘라깐=보험카드 · 너이=좀" },
-      { id: "item_peds_07", folder: "peds_symptom", ko: "어디가 아파요?", native: "Where does it hurt?", th: "เจ็บตรงไหนครับ", th_pron: "쳅 뜨롱 나이 크랍", feedback_en: "Where=어디 · hurt=아프다", feedback_th: "쳅=아프다 · 뜨롱 나이=어디" },
-      { id: "item_peds_08", folder: "peds_symptom", ko: "열이 있나요?", native: "Does your child have a fever?", th: "มีไข้ไหมครับ", th_pron: "미 카이 마이 크랍", feedback_en: "have a fever=열이 있다", feedback_th: "미=있다 · 카이=열 · 마이=~인가요" },
-      { id: "item_peds_09", folder: "peds_symptom", ko: "언제부터 아팠어요?", native: "When did it start?", th: "เริ่มเป็นตั้งแต่เมื่อไหร่ครับ", th_pron: "럼 뺀 땅태 므아라이 크랍", feedback_en: "When=언제 · start=시작되다", feedback_th: "럼 뺀=시작되다 · 땅태=~부터 · 므아라이=언제" },
-      { id: "item_peds_10", folder: "peds_symptom", ko: "기침이나 콧물이 나요?", native: "Is there coughing or a runny nose?", th: "มีไอหรือน้ำมูกไหมครับ", th_pron: "미 아이 르 남묵 마이 크랍", feedback_en: "coughing=기침 · runny nose=콧물", feedback_th: "미=있다 · 아이=기침 · 르=또는 · 남묵=콧물 · 마이=~인가요" },
-      { id: "item_peds_11", folder: "peds_symptom", ko: "토하거나 설사했어요?", native: "Has your child vomited or had diarrhea?", th: "มีอาเจียนหรือท้องเสียไหมครับ", th_pron: "미 아찌안 르 텅씨아 마이 크랍", feedback_en: "vomited=토했다 · diarrhea=설사", feedback_th: "미=있다 · 아찌안=토 · 르=또는 · 텅씨아=설사 · 마이=~인가요" },
-      { id: "item_peds_12", folder: "peds_symptom", ko: "밥은 잘 먹어요?", native: "Is your child eating well?", th: "กินข้าวได้ไหมครับ", th_pron: "낀 카오 다이 마이 크랍", feedback_en: "eating well=밥을 잘 먹다", feedback_th: "낀 카오=밥 먹다 · 다이 마이=잘 되나요" },
-      { id: "item_peds_13", folder: "peds_care", ko: "잠시만 기다려 주세요", native: "Please wait a moment.", th: "รอสักครู่นะครับ", th_pron: "러 싹 크루 나 크랍", feedback_en: "wait a moment=잠시 기다리다", feedback_th: "러=기다리다 · 싹 크루=잠시 · 나=부드러운 끝말" },
-      { id: "item_peds_14", folder: "peds_care", ko: "진료실로 들어오세요", native: "Please come into the examination room.", th: "เชิญเข้าห้องตรวจครับ", th_pron: "천 카오 헝 뜨릇 크랍", feedback_en: "come into=들어가다 · examination room=진료실", feedback_th: "천=어서 오세요 · 카오=들어가다 · 헝 뜨릇=진료실" },
-      { id: "item_peds_15", folder: "peds_care", ko: "아이 체온을 재볼게요", native: "I'll take your child's temperature.", th: "ขอวัดไข้น้องหน่อยครับ", th_pron: "커 왓 카이 넝 너이 크랍", feedback_en: "take temperature=체온을 재다", feedback_th: "커=~하게 해주세요 · 왓 카이=열을 재다 · 넝=아이 · 너이=좀" },
-      { id: "item_peds_16", folder: "peds_care", ko: "의사 선생님이 곧 오실 거예요", native: "The doctor will be with you shortly.", th: "คุณหมอจะมาในไม่ช้าครับ", th_pron: "쿤머 짜 마 나이 마이 차 크랍", feedback_en: "will be with you shortly=곧 오실 거예요", feedback_th: "쿤머=의사 선생님 · 짜 마=오실 거예요 · 나이 마이 차=곧" },
-      { id: "item_peds_17", folder: "peds_care", ko: "걱정하지 마세요", native: "Please don't worry.", th: "ไม่ต้องกังวลนะครับ", th_pron: "마이 떵 깡원 나 크랍", feedback_en: "don't worry=걱정하지 마세요", feedback_th: "마이 떵=~하지 않아도 돼요 · 깡원=걱정 · 나=부드러운 끝말" },
-      { id: "item_peds_18", folder: "peds_care", ko: "아이를 꼭 안아주세요", native: "Please hold your child close.", th: "ช่วยอุ้มน้องไว้แน่นๆ นะครับ", th_pron: "추어이 움 넝 와이 낸낸 나 크랍", feedback_en: "hold close=꼭 안아주세요", feedback_th: "추어이=도와주세요 · 움 넝=아이를 안아주세요 · 와이 낸낸=꼭 붙잡고 · 나=부드러운 끝말" },
-      { id: "item_peds_19", folder: "peds_pay", ko: "계산은 여기서 하시면 돼요", native: "You can pay here.", th: "ชำระเงินตรงนี้ได้เลยครับ", th_pron: "참라 응언 뜨롱 니 다이 러이 크랍", feedback_en: "pay here=여기서 결제하다", feedback_th: "참라 응언=결제하다 · 뜨롱 니=여기서 · 다이 러이=할 수 있어요" },
-      { id: "item_peds_20", folder: "peds_pay", ko: "약은 약국에서 받으세요", native: "You can pick up the medicine at the pharmacy.", th: "รับยาที่ร้านขายยาได้เลยครับ", th_pron: "랍 야 티 란 카이 야 다이 러이 크랍", feedback_en: "pick up the medicine=약을 받다 · pharmacy=약국", feedback_th: "랍 야=약을 받다 · 티=~에서 · 란 카이 야=약국 · 다이 러이=할 수 있어요" },
-      { id: "item_peds_21", folder: "peds_pay", ko: "다음 예약은 언제 오시겠어요?", native: "When would you like your next appointment?", th: "นัดครั้งหน้าวันไหนดีครับ", th_pron: "낫 크랑 나 완 나이 디 크랍", feedback_en: "next appointment=다음 예약 · When=언제", feedback_th: "낫=예약 · 크랑 나=다음 · 완 나이=언제 · 디=좋다" },
-      { id: "item_peds_23", folder: "peds_pay", ko: "열이 다시 나면 전화 주세요", native: "If the fever comes back, please call us.", th: "ถ้ามีไข้ขึ้นอีก โทรมาหาเราได้นะครับ", th_pron: "타 미 카이 큰 익 토 마 하 라오 다이 나 크랍", feedback_en: "If ~ comes back=다시 나면 · call us=전화 주세요", feedback_th: "타=만약 · 미 카이=열이 있다 · 큰 익=다시 나다 · 토 마 하 라오=전화 주세요 · 다이 나=할 수 있어요" },
-      { id: "item_peds_24", folder: "peds_pay", ko: "오늘 와주셔서 감사합니다, 안녕히 가세요", native: "Thank you for coming today. Goodbye.", th: "ขอบคุณที่มาวันนี้ครับ สวัสดีครับ", th_pron: "컵쿤 티 마 완 니 크랍 싸왓디 크랍", feedback_en: "Thank you for coming=와주셔서 감사합니다 · today=오늘", feedback_th: "컵쿤=감사합니다 · 티 마=오셔서 · 완 니=오늘 · 싸왓디=안녕하세요/안녕히 가세요" },
+      { id: "item_peds_01", folder: "peds_greet", ko: "안녕하세요, 어디가 아파서 오셨어요?", native: "Hello. What brings you in today?", th: "สวัสดีครับ วันนี้น้องเป็นอะไรครับ", th_pron: "싸왓디 크랍 완 니 넝 뺀 아라이 크랍", th_chunks: "สวัสดี|ครับ|วัน|นี้|น้อง|เป็น|อะไร|ครับ", feedback_en: "What brings you in=무슨 일로 오셨어요 · today=오늘", feedback_th: "싸왓디=안녕하세요 · 완 니=오늘 · 넝=아이 · 뺀 아라이=어떻게 아파요" },
+      { id: "item_peds_03", folder: "peds_greet", ko: "아이 이름이 어떻게 돼요?", native: "What is your child's name?", th: "น้องชื่ออะไรครับ", th_pron: "넝 츠 아라이 크랍", th_chunks: "น้อง|ชื่อ|อะไร|ครับ", feedback_en: "What=무엇 · your child's name=아이 이름", feedback_th: "넝=아이 · 츠=이름 · 아라이=뭐" },
+      { id: "item_peds_04", folder: "peds_greet", ko: "아이가 몇 살이에요?", native: "How old is your child?", th: "น้องอายุเท่าไหร่ครับ", th_pron: "넝 아유 타오라이 크랍", th_chunks: "น้อง|อายุ|เท่าไหร่|ครับ", feedback_en: "How old=몇 살 · your child=아이", feedback_th: "넝=아이 · 아유=나이 · 타오라이=몇" },
+      { id: "item_peds_05", folder: "peds_greet", ko: "처음 오셨어요?", native: "Is this your first visit?", th: "มาที่นี่ครั้งแรกไหมครับ", th_pron: "마 티니 크랑 랙 마이 크랍", th_chunks: "มา|ที่นี่|ครั้ง|แรก|ไหม|ครับ", feedback_en: "first visit=첫 방문", feedback_th: "마 티니=여기에 오다 · 크랑 랙=처음 · 마이=~인가요" },
+      { id: "item_peds_06", folder: "peds_greet", ko: "신분증이나 보험카드 좀 보여주세요", native: "Could I see your ID or insurance card, please?", th: "ขอดูบัตรประชาชนหรือบัตรประกันหน่อยครับ", th_pron: "커 두 밧 쁘라차촌 르 밧 쁘라깐 너이 크랍", th_chunks: "ขอ|ดู|บัตร|ประชาชน|หรือ|บัตร|ประกัน|หน่อย|ครับ", feedback_en: "Could I see=보여주실 수 있나요 · ID=신분증 · insurance card=보험카드", feedback_th: "커 두=보여주세요 · 밧 쁘라차촌=신분증 · 르=또는 · 밧 쁘라깐=보험카드 · 너이=좀" },
+      { id: "item_peds_07", folder: "peds_symptom", ko: "어디가 아파요?", native: "Where does it hurt?", th: "เจ็บตรงไหนครับ", th_pron: "쳅 뜨롱 나이 크랍", th_chunks: "เจ็บ|ตรง|ไหน|ครับ", feedback_en: "Where=어디 · hurt=아프다", feedback_th: "쳅=아프다 · 뜨롱 나이=어디" },
+      { id: "item_peds_08", folder: "peds_symptom", ko: "열이 있나요?", native: "Does your child have a fever?", th: "มีไข้ไหมครับ", th_pron: "미 카이 마이 크랍", th_chunks: "มี|ไข้|ไหม|ครับ", feedback_en: "have a fever=열이 있다", feedback_th: "미=있다 · 카이=열 · 마이=~인가요" },
+      { id: "item_peds_09", folder: "peds_symptom", ko: "언제부터 아팠어요?", native: "When did it start?", th: "เริ่มเป็นตั้งแต่เมื่อไหร่ครับ", th_pron: "럼 뺀 땅태 므아라이 크랍", th_chunks: "เริ่ม|เป็น|ตั้งแต่|เมื่อไหร่|ครับ", feedback_en: "When=언제 · start=시작되다", feedback_th: "럼 뺀=시작되다 · 땅태=~부터 · 므아라이=언제" },
+      { id: "item_peds_10", folder: "peds_symptom", ko: "기침이나 콧물이 나요?", native: "Is there coughing or a runny nose?", th: "มีไอหรือน้ำมูกไหมครับ", th_pron: "미 아이 르 남묵 마이 크랍", th_chunks: "มี|ไอ|หรือ|น้ำมูก|ไหม|ครับ", feedback_en: "coughing=기침 · runny nose=콧물", feedback_th: "미=있다 · 아이=기침 · 르=또는 · 남묵=콧물 · 마이=~인가요" },
+      { id: "item_peds_11", folder: "peds_symptom", ko: "토하거나 설사했어요?", native: "Has your child vomited or had diarrhea?", th: "มีอาเจียนหรือท้องเสียไหมครับ", th_pron: "미 아찌안 르 텅씨아 마이 크랍", th_chunks: "มี|อาเจียน|หรือ|ท้องเสีย|ไหม|ครับ", feedback_en: "vomited=토했다 · diarrhea=설사", feedback_th: "미=있다 · 아찌안=토 · 르=또는 · 텅씨아=설사 · 마이=~인가요" },
+      { id: "item_peds_12", folder: "peds_symptom", ko: "밥은 잘 먹어요?", native: "Is your child eating well?", th: "กินข้าวได้ไหมครับ", th_pron: "낀 카오 다이 마이 크랍", th_chunks: "กิน|ข้าว|ได้|ไหม|ครับ", feedback_en: "eating well=밥을 잘 먹다", feedback_th: "낀 카오=밥 먹다 · 다이 마이=잘 되나요" },
+      { id: "item_peds_13", folder: "peds_care", ko: "잠시만 기다려 주세요", native: "Please wait a moment.", th: "รอสักครู่นะครับ", th_pron: "러 싹 크루 나 크랍", th_chunks: "รอ|สัก|ครู่|นะ|ครับ", feedback_en: "wait a moment=잠시 기다리다", feedback_th: "러=기다리다 · 싹 크루=잠시 · 나=부드러운 끝말" },
+      { id: "item_peds_14", folder: "peds_care", ko: "진료실로 들어오세요", native: "Please come into the examination room.", th: "เชิญเข้าห้องตรวจครับ", th_pron: "천 카오 헝 뜨릇 크랍", th_chunks: "เชิญ|เข้า|ห้อง|ตรวจ|ครับ", feedback_en: "come into=들어가다 · examination room=진료실", feedback_th: "천=어서 오세요 · 카오=들어가다 · 헝 뜨릇=진료실" },
+      { id: "item_peds_15", folder: "peds_care", ko: "아이 체온을 재볼게요", native: "I'll take your child's temperature.", th: "ขอวัดไข้น้องหน่อยครับ", th_pron: "커 왓 카이 넝 너이 크랍", th_chunks: "ขอ|วัด|ไข้|น้อง|หน่อย|ครับ", feedback_en: "take temperature=체온을 재다", feedback_th: "커=~하게 해주세요 · 왓 카이=열을 재다 · 넝=아이 · 너이=좀" },
+      { id: "item_peds_16", folder: "peds_care", ko: "의사 선생님이 곧 오실 거예요", native: "The doctor will be with you shortly.", th: "คุณหมอจะมาในไม่ช้าครับ", th_pron: "쿤머 짜 마 나이 마이 차 크랍", th_chunks: "คุณหมอ|จะ|มา|ใน|ไม่|ช้า|ครับ", feedback_en: "will be with you shortly=곧 오실 거예요", feedback_th: "쿤머=의사 선생님 · 짜 마=오실 거예요 · 나이 마이 차=곧" },
+      { id: "item_peds_17", folder: "peds_care", ko: "걱정하지 마세요", native: "Please don't worry.", th: "ไม่ต้องกังวลนะครับ", th_pron: "마이 떵 깡원 나 크랍", th_chunks: "ไม่|ต้อง|กังวล|นะ|ครับ", feedback_en: "don't worry=걱정하지 마세요", feedback_th: "마이 떵=~하지 않아도 돼요 · 깡원=걱정 · 나=부드러운 끝말" },
+      { id: "item_peds_18", folder: "peds_care", ko: "아이를 꼭 안아주세요", native: "Please hold your child close.", th: "ช่วยอุ้มน้องไว้แน่นๆ นะครับ", th_pron: "추어이 움 넝 와이 낸낸 나 크랍", th_chunks: "ช่วย|อุ้ม|น้อง|ไว้|แน่นๆ|นะ|ครับ", feedback_en: "hold close=꼭 안아주세요", feedback_th: "추어이=도와주세요 · 움 넝=아이를 안아주세요 · 와이 낸낸=꼭 붙잡고 · 나=부드러운 끝말" },
+      { id: "item_peds_19", folder: "peds_pay", ko: "계산은 여기서 하시면 돼요", native: "You can pay here.", th: "ชำระเงินตรงนี้ได้เลยครับ", th_pron: "참라 응언 뜨롱 니 다이 러이 크랍", th_chunks: "ชำระ|เงิน|ตรง|นี้|ได้|เลย|ครับ", feedback_en: "pay here=여기서 결제하다", feedback_th: "참라 응언=결제하다 · 뜨롱 니=여기서 · 다이 러이=할 수 있어요" },
+      { id: "item_peds_20", folder: "peds_pay", ko: "약은 약국에서 받으세요", native: "You can pick up the medicine at the pharmacy.", th: "รับยาที่ร้านขายยาได้เลยครับ", th_pron: "랍 야 티 란 카이 야 다이 러이 크랍", th_chunks: "รับ|ยา|ที่|ร้าน|ขาย|ยา|ได้|เลย|ครับ", feedback_en: "pick up the medicine=약을 받다 · pharmacy=약국", feedback_th: "랍 야=약을 받다 · 티=~에서 · 란 카이 야=약국 · 다이 러이=할 수 있어요" },
+      { id: "item_peds_21", folder: "peds_pay", ko: "다음 예약은 언제 오시겠어요?", native: "When would you like your next appointment?", th: "นัดครั้งหน้าวันไหนดีครับ", th_pron: "낫 크랑 나 완 나이 디 크랍", th_chunks: "นัด|ครั้ง|หน้า|วัน|ไหน|ดี|ครับ", feedback_en: "next appointment=다음 예약 · When=언제", feedback_th: "낫=예약 · 크랑 나=다음 · 완 나이=언제 · 디=좋다" },
+      { id: "item_peds_23", folder: "peds_pay", ko: "열이 다시 나면 전화 주세요", native: "If the fever comes back, please call us.", th: "ถ้ามีไข้ขึ้นอีก โทรมาหาเราได้นะครับ", th_pron: "타 미 카이 큰 익 토 마 하 라오 다이 나 크랍", th_chunks: "ถ้า|มี|ไข้|ขึ้น|อีก|โทร|มา|หา|เรา|ได้|นะ|ครับ", feedback_en: "If ~ comes back=다시 나면 · call us=전화 주세요", feedback_th: "타=만약 · 미 카이=열이 있다 · 큰 익=다시 나다 · 토 마 하 라오=전화 주세요 · 다이 나=할 수 있어요" },
+      { id: "item_peds_24", folder: "peds_pay", ko: "오늘 와주셔서 감사합니다, 안녕히 가세요", native: "Thank you for coming today. Goodbye.", th: "ขอบคุณที่มาวันนี้ครับ สวัสดีครับ", th_pron: "컵쿤 티 마 완 니 크랍 싸왓디 크랍", th_chunks: "ขอบคุณ|ที่|มา|วัน|นี้|ครับ|สวัสดี|ครับ", feedback_en: "Thank you for coming=와주셔서 감사합니다 · today=오늘", feedback_th: "컵쿤=감사합니다 · 티 마=오셔서 · 완 니=오늘 · 싸왓디=안녕하세요/안녕히 가세요" },
     ];
 
     let allItems = [];
@@ -811,6 +861,7 @@
     let autoStopTimer = null;
     let speechRec = null;
     let lastRecognized = "";
+    let speechRecError = "";
     let statusMessage = "";
 
     const audioEl = document.getElementById("tts-audio");
@@ -820,6 +871,7 @@
     const enEl = document.getElementById("en-text");
     const pronEl = document.getElementById("pron-text");
     const resultBox = document.getElementById("result-box");
+    const heardBox = document.getElementById("heard-box");
     const micBtn = document.getElementById("mic-btn");
     const myPlayBtn = document.getElementById("my-play-btn");
     const drawer = document.getElementById("drawer");
@@ -1139,7 +1191,7 @@
         currentPlaybackSrc = src;
         isPlayingMy = true;
         const sec = (recordedBuffer.length / recordedSampleRate).toFixed(1);
-        statusMessage = lastRecognized
+        statusMessage = (lastRecognized && langMode !== "th")
           ? `인식: "${lastRecognized}"\n🔊 내 목소리 재생 중 (${sec}초)`
           : `🔊 내 목소리 재생 중 (${sec}초)`;
         src.onended = () => {
@@ -1180,7 +1232,11 @@
     }
 
     function renderComparison(target, recognized) {
-      if (!recognized || langMode === "th") {
+      if (!recognized) {
+        enEl.textContent = target;
+        return;
+      }
+      if (langMode === "th") {
         enEl.textContent = target;
         return;
       }
@@ -1198,6 +1254,43 @@
         span.className = recSet.has(clean) ? "word-ok" : "word-miss";
         enEl.appendChild(span);
       });
+    }
+
+    function renderHeard(item) {
+      if (langMode !== "th" || !recordedBuffer || isRecording) {
+        heardBox.style.display = "none";
+        heardBox.innerHTML = "";
+        return;
+      }
+      const label = document.createElement("div");
+      label.className = "heard-label";
+      label.textContent = "내가 한 말";
+      heardBox.innerHTML = "";
+      heardBox.appendChild(label);
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        const msg = document.createElement("div");
+        msg.textContent = "이 기기에서는 음성 인식이 안 돼요. 내 목소리와 원어민 발음을 들어서 비교해 주세요.";
+        heardBox.appendChild(msg);
+      } else if (!lastRecognized) {
+        const msg = document.createElement("div");
+        msg.textContent = "못 알아들었어요. 다시 말해 보세요.";
+        heardBox.appendChild(msg);
+      } else {
+        const rec = lastRecognized.replace(/\s+/g, "");
+        const thChunks = item.th_chunks ? item.th_chunks.split("|") : [item.th.replace(/\s+/g, "")];
+        const pronChunks = item.th_pron ? item.th_pron.split(" ") : [];
+        const line = document.createElement("div");
+        thChunks.forEach((chunk, ci) => {
+          const span = document.createElement("span");
+          span.textContent = pronChunks[ci] || chunk;
+          span.className = rec.includes(chunk.replace(/\s+/g, "")) ? "word-ok" : "word-miss";
+          line.appendChild(span);
+          if (ci < thChunks.length - 1) line.appendChild(document.createTextNode(" "));
+        });
+        heardBox.appendChild(line);
+      }
+      heardBox.style.display = "block";
     }
 
     function fitPron() {
@@ -1222,6 +1315,7 @@
         enEl.textContent = "오른쪽 위 '+'로 추가해 보세요";
         pronEl.style.display = "none";
         resultBox.style.display = "none";
+        heardBox.style.display = "none";
         return;
       }
       if (idx >= list.length) idx = 0;
@@ -1281,11 +1375,13 @@
       } else {
         resultBox.style.display = "none";
       }
+      renderHeard(item);
     }
 
     function resetItemState() {
       stopMyPlayback();
       lastRecognized = "";
+      speechRecError = "";
       statusMessage = "";
       recordedBuffer = null;
       pcmChunks = [];
@@ -1345,6 +1441,9 @@
         recordedBuffer = merged;
         const sec = (totalLen / recordedSampleRate).toFixed(1);
         statusMessage = `✅ 녹음 완료 (${sec}초)! '▶ 내 발음 듣기'를 눌러 확인하세요.`;
+        if (langMode === "th" && !lastRecognized && speechRecError) {
+          statusMessage += " 음성 인식이 안 돼서 진단은 안 떴어요. 듣기 비교로 연습해 주세요.";
+        }
         render();
         if (autoPlay) playMyRecording(true);
       } else if (wasRecording) {
@@ -1376,6 +1475,7 @@
         }
 
         lastRecognized = "";
+        speechRecError = "";
         recordedBuffer = null;
         pcmChunks = [];
         statusMessage = "🔴 녹음 중... 말씀하신 뒤 ⏹ 누르세요 (5초 후 자동 정지)";
@@ -1403,7 +1503,11 @@
 
         try {
           const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (SR) {
+          if (!SR) {
+            speechRecError = "unsupported";
+            statusMessage = "🔴 녹음 중... 이 기기에서는 음성 인식이 안 돼요. 녹음·듣기 비교로 연습해 주세요.";
+            render();
+          } else if (SR) {
             speechRec = new SR();
             speechRec.lang = langMode === "th" ? "th-TH" : "en-US";
             speechRec.interimResults = true;
@@ -1416,7 +1520,7 @@
               lastRecognized = txt.trim();
               render();
             };
-            speechRec.onerror = () => {};
+            speechRec.onerror = (ev) => { speechRecError = (ev && ev.error) || "error"; };
             speechRec.start();
           }
         } catch (srErr) {}
@@ -1491,7 +1595,12 @@
       renderModalFolders();
       document.getElementById("add-ko").value = "";
       pendingTranslation = null;
+      pendingHeard = null;
+      if (addListening && addSpeechRec) { try { addSpeechRec.stop(); } catch (e) {} }
+      addListening = false;
+      document.getElementById("add-speak-th").textContent = "🎙️ 태국어로 말하기";
       document.getElementById("translate-preview").style.display = "none";
+      document.getElementById("heard-preview").style.display = "none";
       addModal.classList.add("open");
       setTimeout(() => document.getElementById("add-ko").focus(), 50);
     });
@@ -1514,13 +1623,13 @@
       "Thank you for coming today. Goodbye.": "Thank you for coming today."
     };
 
-    async function translateOne(ko, tl) {
+    async function translateOne(text, tl, sl) {
       const hosts = ["https://translate.googleapis.com", "https://translate.google.com"];
       for (const host of hosts) {
         try {
           const ctrl = new AbortController();
           const timer = setTimeout(() => ctrl.abort(), 8000);
-          const url = `${host}/translate_a/single?client=gtx&sl=ko&tl=${tl}&dt=t&q=` + encodeURIComponent(ko);
+          const url = `${host}/translate_a/single?client=gtx&sl=${sl || "ko"}&tl=${tl}&dt=t&q=` + encodeURIComponent(text);
           const res = await fetch(url, { signal: ctrl.signal });
           clearTimeout(timer);
           if (!res.ok) continue;
@@ -1544,7 +1653,7 @@
       for (const dictKey in NATIVE_DICT) {
         if (dictKey.replace(/\s+/g, "") === normKey) return NATIVE_DICT[dictKey];
       }
-      const [enRaw, th] = await Promise.all([translateOne(key, "en"), translateOne(key, "th")]);
+      const [enRaw, th] = await Promise.all([translateOne(key, "en", "ko"), translateOne(key, "th", "ko")]);
       if (!enRaw && !th) return null;
       const en = NATIVE_POLISH[enRaw] || enRaw;
       return {
@@ -1556,7 +1665,53 @@
       };
     }
 
+    // 들은 태국어가 알려진 문구와 같은지 찾아요 (띄어쓰기·끝 부호 무시).
+    function findDictByThai(th) {
+      const norm = (th || "").replace(/\s+/g, "").replace(/[!?.~\u2026]+$/, "");
+      for (const key in NATIVE_DICT) {
+        const entry = NATIVE_DICT[key];
+        if (entry.th && entry.th.replace(/\s+/g, "") === norm) return { key, entry };
+      }
+      return null;
+    }
+
+    // 들은 태국어 -> 한국어(핵심) + 영어. 한국어가 안 나오면 null (저장 안 함).
+    async function translateHeard(th) {
+      const dict = findDictByThai(th);
+      const [koRaw, enRaw] = await Promise.all([translateOne(th, "ko", "th"), translateOne(th, "en", "th")]);
+      const ko = (dict ? dict.key.replace(/[!?.~\u2026]+$/, "") : "") || koRaw || "";
+      if (!ko) return null;
+      return {
+        ko,
+        native: dict ? dict.entry.native : (enRaw || ""),
+        th,
+        th_pron: dict ? dict.entry.th_pron : "",
+        feedback_en: dict ? dict.entry.feedback_en : "태국어로 말해서 추가한 문장",
+        feedback_th: dict ? dict.entry.feedback_th : "태국어로 말해서 추가한 문장"
+      };
+    }
+
     let pendingTranslation = null;
+    let pendingHeard = null;
+    let addSpeechRec = null;
+    let addListening = false;
+
+    function saveNewItemAndClose(newItem) {
+      try {
+        const custom = JSON.parse(localStorage.getItem("custom_items") || "[]");
+        custom.unshift(newItem);
+        localStorage.setItem("custom_items", JSON.stringify(custom));
+      } catch (e) {}
+      const saveBtn = document.getElementById("add-save");
+      saveBtn.disabled = false;
+      saveBtn.textContent = "추가하기";
+      addModal.classList.remove("open");
+      loadItemsFromStorage();
+      activeFolder = modalFolder;
+      idx = 0;
+      resetItemState();
+      render();
+    }
 
     async function runNativeTranslate() {
       const ko = document.getElementById("add-ko").value.trim();
@@ -1601,10 +1756,25 @@
     document.getElementById("add-ko").addEventListener("input", () => {
       pendingTranslation = null;
       document.getElementById("translate-preview").style.display = "none";
+      pendingHeard = null;
+      document.getElementById("heard-preview").style.display = "none";
     });
 
     document.getElementById("add-save").addEventListener("click", async () => {
       const ko = document.getElementById("add-ko").value.trim();
+      if (!ko && pendingHeard) {
+        saveNewItemAndClose({
+          id: "custom_" + Date.now(),
+          folder: modalFolder,
+          ko: pendingHeard.ko,
+          native: pendingHeard.native,
+          th: pendingHeard.th,
+          th_pron: pendingHeard.th_pron || "",
+          feedback_en: pendingHeard.feedback_en || "",
+          feedback_th: pendingHeard.feedback_th || ""
+        });
+        return;
+      }
       if (!ko) return;
 
       const saveBtn = document.getElementById("add-save");
@@ -1625,7 +1795,7 @@
         return;
       }
 
-      const newItem = {
+      saveNewItemAndClose({
         id: "custom_" + Date.now(),
         folder: modalFolder,
         ko,
@@ -1634,21 +1804,97 @@
         th_pron: res.th_pron || "",
         feedback_en: res.feedback_en || res.feedback || "",
         feedback_th: res.feedback_th || res.feedback || ""
-      };
-      try {
-        const custom = JSON.parse(localStorage.getItem("custom_items") || "[]");
-        custom.unshift(newItem);
-        localStorage.setItem("custom_items", JSON.stringify(custom));
-      } catch (e) {}
+      });
+    });
 
-      saveBtn.disabled = false;
-      saveBtn.textContent = "추가하기";
-      addModal.classList.remove("open");
-      loadItemsFromStorage();
-      activeFolder = modalFolder;
-      idx = 0;
-      resetItemState();
-      render();
+    // + 모달에서 태국어로 말하기: 들은 그대로 보여주고 한국어로 번역해요.
+    document.getElementById("add-speak-th").addEventListener("click", () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const preview = document.getElementById("heard-preview");
+      const speakBtn = document.getElementById("add-speak-th");
+      const failEl = document.getElementById("hp-fail");
+      if (!SR) {
+        pendingHeard = null;
+        preview.style.display = "block";
+        document.getElementById("hp-th").textContent = "";
+        document.getElementById("hp-ko").textContent = "";
+        document.getElementById("hp-en").textContent = "";
+        document.getElementById("hp-th-pron").style.display = "none";
+        failEl.textContent = "이 기기에서는 음성 인식이 안 돼요.";
+        failEl.style.display = "block";
+        return;
+      }
+      if (addListening && addSpeechRec) { try { addSpeechRec.stop(); } catch (e) {} return; }
+      pendingHeard = null;
+      preview.style.display = "block";
+      failEl.style.display = "none";
+      document.getElementById("hp-th").textContent = "🎙️ 듣고 있어요. 태국어로 말해 보세요.";
+      document.getElementById("hp-ko").textContent = "";
+      document.getElementById("hp-en").textContent = "";
+      document.getElementById("hp-th-pron").style.display = "none";
+      speakBtn.textContent = "⏹ 듣기 멈추기";
+      addListening = true;
+      addSpeechRec = new SR();
+      addSpeechRec.lang = "th-TH";
+      addSpeechRec.interimResults = true;
+      addSpeechRec.continuous = false;
+      addSpeechRec.onresult = async (event) => {
+        let txt = "";
+        let isFinal = false;
+        for (let i = 0; i < event.results.length; i++) {
+          txt += event.results[i][0].transcript + " ";
+          if (event.results[i].isFinal) isFinal = true;
+        }
+        txt = txt.trim();
+        if (txt) document.getElementById("hp-th").textContent = txt;
+        if (!isFinal) return;
+        if (!txt) {
+          addListening = false;
+          speakBtn.textContent = "🎙️ 태국어로 말하기";
+          failEl.textContent = "못 알아들었어요. 다시 말해 보세요.";
+          failEl.style.display = "block";
+          return;
+        }
+        document.getElementById("hp-ko").textContent = "번역 중...";
+        const res = await translateHeard(txt);
+        addListening = false;
+        speakBtn.textContent = "🎙️ 태국어로 말하기";
+        if (!res || !res.ko) {
+          document.getElementById("hp-ko").textContent = "";
+          failEl.textContent = "번역이 안 됐어요. 인터넷을 확인하고 다시 눌러주세요.";
+          failEl.style.display = "block";
+          return;
+        }
+        pendingHeard = res;
+        document.getElementById("hp-ko").textContent = res.ko;
+        document.getElementById("hp-en").textContent = res.native || "";
+        document.getElementById("hp-en-row").style.display = res.native ? "flex" : "none";
+        const pron = document.getElementById("hp-th-pron");
+        if (res.th_pron) { pron.textContent = res.th_pron; pron.style.display = "block"; }
+        else pron.style.display = "none";
+      };
+      addSpeechRec.onerror = () => {
+        addListening = false;
+        speakBtn.textContent = "🎙️ 태국어로 말하기";
+        failEl.textContent = "못 알아들었어요. 다시 말해 보세요.";
+        failEl.style.display = "block";
+      };
+      addSpeechRec.onend = () => {
+        addListening = false;
+        speakBtn.textContent = "🎙️ 태국어로 말하기";
+      };
+      try { addSpeechRec.start(); } catch (e) {
+        addListening = false;
+        speakBtn.textContent = "🎙️ 태국어로 말하기";
+      }
+    });
+
+    document.getElementById("hp-th-play").addEventListener("click", () => {
+      if (pendingHeard) playTTS(pendingHeard.th, "th");
+    });
+
+    document.getElementById("hp-en-play").addEventListener("click", () => {
+      if (pendingHeard && pendingHeard.native) playTTS(pendingHeard.native, "en");
     });
 
     micBtn.addEventListener("click", toggleMicCheck);
