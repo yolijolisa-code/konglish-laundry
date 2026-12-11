@@ -1033,9 +1033,11 @@
     }
 
     let ttsFallbackTimer = null;
+    let compareTimer = null;
 
     async function playTTS(text) {
       if (!text) return;
+      if (compareTimer) { clearTimeout(compareTimer); compareTimer = null; }
       audioEl.pause();
       const clean = text.split("/")[0].trim();
       const tl = langMode === "th" ? "th" : "en";
@@ -1082,6 +1084,8 @@
     }
 
     function stopMyPlayback() {
+      if (compareTimer) { clearTimeout(compareTimer); compareTimer = null; }
+      try { audioEl.pause(); } catch (e) {}
       if (currentPlaybackSrc) {
         try { currentPlaybackSrc.stop(); } catch (e) {}
         currentPlaybackSrc = null;
@@ -1089,7 +1093,7 @@
       isPlayingMy = false;
     }
 
-    function playMyRecording() {
+    function playMyRecording(followWithNative = false) {
       if (isPlayingMy) {
         stopMyPlayback();
         render();
@@ -1123,8 +1127,20 @@
           if (currentPlaybackSrc === src) {
             currentPlaybackSrc = null;
             isPlayingMy = false;
-            statusMessage = `✅ 재생 완료 (${sec}초) · 다시 들으려면 누르세요.`;
-            render();
+            if (followWithNative) {
+              // 내 발음 바로 뒤에 원어민 발음을 이어서 들려줘 비교한다.
+              statusMessage = "🔊 원어민 발음 비교 중...";
+              render();
+              compareTimer = setTimeout(() => {
+                compareTimer = null;
+                const list = getActiveItems();
+                const item = list[idx];
+                if (item) playTTS(getTargetText(item));
+              }, 400);
+            } else {
+              statusMessage = `✅ 재생 완료 (${sec}초) · 다시 들으려면 누르세요.`;
+              render();
+            }
           }
         };
         src.start(0);
@@ -1285,7 +1301,7 @@
         const sec = (totalLen / recordedSampleRate).toFixed(1);
         statusMessage = `✅ 녹음 완료 (${sec}초)! '▶ 내 발음 듣기'를 눌러 확인하세요.`;
         render();
-        if (autoPlay) playMyRecording();
+        if (autoPlay) playMyRecording(true);
       } else if (wasRecording) {
         statusMessage = "녹음된 소리가 없어요. 마이크 권한을 확인해 주세요.";
         render();
@@ -1542,7 +1558,7 @@
     });
 
     micBtn.addEventListener("click", toggleMicCheck);
-    myPlayBtn.addEventListener("click", playMyRecording);
+    myPlayBtn.addEventListener("click", () => playMyRecording(false));
 
     countBtn.addEventListener("click", () => {
       const list = getActiveItems();
