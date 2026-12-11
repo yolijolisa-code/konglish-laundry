@@ -104,12 +104,38 @@
       color: var(--sub);
     }
 
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--gray-bubble);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      margin-top: 6px;
+    }
+
+    .lang-pill {
+      border: 0;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sub);
+      cursor: pointer;
+    }
+
+    .lang-pill.active {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
     .center-stage {
       width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       padding: 8px 4px;
       cursor: pointer;
       user-select: none;
@@ -132,11 +158,18 @@
     }
 
     .en-text {
-      font-size: 27px;
+      font-size: 26px;
       font-weight: 800;
-      line-height: 1.32;
+      line-height: 1.34;
       letter-spacing: -0.02em;
       color: var(--text);
+      word-break: keep-all;
+    }
+
+    .pron-text {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--blue);
       word-break: keep-all;
     }
 
@@ -523,26 +556,34 @@
 </head>
 <body>
   <div class="screen">
-    <div class="top-bar">
-      <button class="circle-btn" id="drawer-btn" type="button" aria-label="저장공간">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-          <line x1="4" y1="9" x2="20" y2="9"></line>
-          <line x1="4" y1="15" x2="20" y2="15"></line>
-        </svg>
-      </button>
+    <div style="width:100%;display:flex;flex-direction:column;align-items:center;flex-shrink:0;">
+      <div class="top-bar">
+        <button class="circle-btn" id="drawer-btn" type="button" aria-label="저장공간">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="9" x2="20" y2="9"></line>
+            <line x1="4" y1="15" x2="20" y2="15"></line>
+          </svg>
+        </button>
 
-      <div class="brand-center">
-        <div class="brand-title">내가 쓰는 문장들</div>
-        <div class="brand-count" id="counter">1 / 1</div>
+        <div class="brand-center">
+          <div class="brand-title">내가 쓰는 문장들</div>
+          <div class="brand-count" id="counter">1 / 1</div>
+        </div>
+
+        <button class="circle-btn plus" id="add-open-btn" type="button" aria-label="문장 추가">+</button>
       </div>
 
-      <button class="circle-btn plus" id="add-open-btn" type="button" aria-label="문장 추가">+</button>
+      <div class="lang-toggle">
+        <button class="lang-pill active" id="lang-en-btn" type="button">🇺🇸 영어</button>
+        <button class="lang-pill" id="lang-th-btn" type="button">🇹🇭 태국어</button>
+      </div>
     </div>
 
     <div class="center-stage" id="sentence-area">
       <div class="folder-pill" id="folder-badge">💬 일상</div>
       <div class="ko-text" id="ko-text"></div>
       <div class="en-text" id="en-text"></div>
+      <div class="pron-text" id="pron-text" style="display:none;"></div>
       <div class="listen-hint" id="listen-hint">문장을 누르면 발음이 나와요 · 좌우 밀기</div>
       <div class="result-box" id="result-box" style="display:none;"></div>
     </div>
@@ -590,7 +631,7 @@
         <div class="modal-folders" id="modal-folders"></div>
       </div>
       <div>
-        <div class="field-label">한국어로 입력하면 영어로 바로 바꿔 드려요</div>
+        <div class="field-label">한국어만 입력하면 영어·태국어로 바로 바꿔 드려요</div>
         <input class="field-input" id="add-ko" type="text" placeholder="예: 뭐라고?" />
       </div>
       <div class="modal-actions">
@@ -600,16 +641,11 @@
     </div>
   </div>
 
-  <!-- PRO Waitlist Modal (Demand Test) -->
+  <!-- PRO Waitlist Modal -->
   <div class="modal-backdrop" id="pro-modal">
     <div class="modal-card">
       <div class="modal-title" id="pro-modal-title">✨ 무제한 PRO 사전 알림</div>
-      <div style="font-size:13.5px;line-height:1.5;color:#374151;" id="pro-modal-desc">
-        무료 문장(10개)을 모두 쓰셨거나 PRO 기능이 궁금하시죠?<br/><br/>
-        • <b>내 문장 무제한 추가</b><br/>
-        • <b>AI 원어민 발음 정밀 교정</b><br/>
-        • <b>월 4,900원</b> (출시 알림 신청 시 첫 달 무료)
-      </div>
+      <div style="font-size:13.5px;line-height:1.5;color:#374151;" id="pro-modal-desc"></div>
       <div id="pro-form-box">
         <div class="field-label">이메일 또는 카카오톡 ID</div>
         <input class="field-input" id="pro-contact" type="text" placeholder="예: name@email.com" />
@@ -644,265 +680,68 @@
     ];
 
     const NATIVE_DICT = {
-      "뭐라고": ["Say that again? / What was that?", "What?보다 훨씬 부드럽고 자연스러운 '뭐라고?'"],
-      "뭐라고?": ["Say that again? / What was that?", "What?보다 훨씬 부드럽고 자연스러운 '뭐라고?'"],
-      "진짜?": ["For real?", "일상에서 Really보다 훨씬 원어민스러운 표현"],
-      "진짜": ["For real?", "일상에서 Really보다 훨씬 원어민스러운 표현"],
-      "대박": ["No way! / That's insane!", "놀랐을 때 가장 많이 쓰는 감탄사"],
-      "배고파": ["I'm starving.", "hungry보다 훨씬 자주 쓰는 표현"],
-      "배불러": ["I'm stuffed.", "full보다 회화에서 자주 쓰는 배부르다"],
-      "심심해": ["I'm bored out of my mind.", "그냥 bored보다 실감나는 표현"],
-      "잠깐만": ["Hold on a sec.", "잠깐 기다려 달라고 할 때"],
-      "어떡하지": ["What should I do?", "난감할 때 바로 나오는 한 마디"],
-      "내 잘못이야": ["My bad.", "가볍게 내 실수를 인정할 때"],
-      "알겠어": ["Got it.", "Understood 대신 입말에서 쓰는 표현"],
-      "괜찮아": ["I'm good. / No worries.", "거절할 땐 I'm good, 사과받을 땐 No worries"],
-      "무슨 말이야?": ["What do you mean?", "상대 말이 이해 안 될 때 바로 물어보기"]
+      "뭐라고": { native: "Say that again? / What was that?", th: "ว่าอะไรนะครับ", th_pron: "와 아라이 나 크랍", feedback: "What?보다 부드러운 '뭐라고?' · 태국어는 '와 아라이 나 크랍'" },
+      "뭐라고?": { native: "Say that again? / What was that?", th: "ว่าอะไรนะครับ", th_pron: "와 아라이 나 크랍", feedback: "What?보다 부드러운 '뭐라고?' · 태국어는 '와 아라이 나 크랍'" },
+      "진짜?": { native: "For real?", th: "จริงเหรอครับ", th_pron: "찡 러 크랍", feedback: "Really보다 자연스러운 'For real?' / 태국어 '찡 러 크랍'" },
+      "진짜": { native: "For real?", th: "จริงเหรอครับ", th_pron: "찡 러 크랍", feedback: "Really보다 자연스러운 'For real?' / 태국어 '찡 러 크랍'" },
+      "대박": { native: "No way! / That's insane!", th: "สุดยอดเลยครับ", th_pron: "쑷엳 러이 크랍", feedback: "놀랐을 때 쓰는 감탄사" },
+      "배고파": { native: "I'm starving.", th: "หิวข้าวแล้วครับ", th_pron: "히우 카오 래오 크랍", feedback: "hungry보다 자주 쓰는 표현" },
+      "배불러": { native: "I'm stuffed.", th: "อิ่มแล้วครับ", th_pron: "임 래오 크랍", feedback: "full보다 자주 쓰는 배부르다" },
+      "잠깐만": { native: "Hold on a sec.", th: "รอแป๊บนะครับ", th_pron: "러 뺍 나 크랍", feedback: "잠깐 기다려 달라고 할 때" },
+      "내 잘못이야": { native: "My bad.", th: "ขอโทษครับ ผมผิดเอง", th_pron: "커톳 크랍 폼 핏 엥", feedback: "가볍게 실수 인정할 때" },
+      "알겠어": { native: "Got it.", th: "เข้าใจแล้วครับ", th_pron: "카오짜이 래오 크랍", feedback: "입말에서 자주 쓰는 표현" },
+      "괜찮아": { native: "I'm good. / No worries.", th: "ไม่เป็นไรครับ", th_pron: "마이 뺀라이 크랍", feedback: "사과받을 땐 No worries / 마이 뺀라이" }
     };
 
     const DEFAULT_ITEMS = [
-      {
-        id: "item_what_was_that",
-        folder: "daily",
-        ko: "뭐라고?",
-        native: "Say that again? / What was that?",
-        feedback: "What?보다 훨씬 부드럽고 자연스러운 '뭐라고?'"
-      },
-      {
-        id: "item_whats_this",
-        folder: "daily",
-        ko: "이게 뭐야",
-        native: "What on earth is this? / What's this?",
-        feedback: "가볍게는 What's this? · 어이없거나 놀랄 땐 What on earth is this?"
-      },
-      {
-        id: "item_so_what",
-        folder: "daily",
-        ko: "어쩌라고",
-        native: "So what?",
-        feedback: "상대 말에 시큰둥하거나 맞받아칠 때 딱 한 마디: So what?"
-      },
-      {
-        id: "item_looks_great",
-        folder: "daily",
-        ko: "잘 어울린다!",
-        native: "That looks great on you!",
-        feedback: "look great on ~: 옷이나 헤어가 상대에게 착 붙을 때"
-      },
-      {
-        id: "item_grab_coffee",
-        folder: "dining",
-        ko: "커피 한 잔 마시고 올게",
-        native: "I'm gonna grab a coffee real quick.",
-        feedback: "grab a coffee: 커피 사러 후딱 갔다 올 때"
-      },
-      {
-        id: "item_iced_please",
-        folder: "dining",
-        ko: "아이스로 주세요",
-        native: "Can I get that iced, please?",
-        feedback: "카페 주문할 때 가장 깔끔한 원어민 표현"
-      },
-      {
-        id: "item_to_go",
-        folder: "dining",
-        ko: "포장되나요?",
-        native: "Can I get this to go?",
-        feedback: "takeout보다 현지 카페·식당에서 훨씬 자연스러운 to go"
-      },
-      {
-        id: "item_bill_please",
-        folder: "dining",
-        ko: "계산서 좀 주시겠어요?",
-        native: "Could we get the check, please?",
-        feedback: "계산할 때 check 또는 bill 사용"
-      },
-      {
-        id: "item_3rd_floor",
-        folder: "work",
-        ko: "3층 좀 다녀올게",
-        native: "I'm gonna run up to the 3rd floor real quick.",
-        feedback: "1) run up: 혀를 천장에 대지 말고 '러납'\n2) 3rd floor: 혀끝 물고 '써-드' + 아랫입술 '플'\n3) real quick: '퀵' 앞 ㅋ 소리 세게"
-      },
-      {
-        id: "item_wait_a_sec",
-        folder: "work",
-        ko: "잠시만 기다려 주세요",
-        native: "Please hold on just a moment.",
-        feedback: "손님·환자 응대할 때 정중하고 부드러운 표현"
-      },
-      {
-        id: "item_quick_look",
-        folder: "work",
-        ko: "이거 좀 봐줄래?",
-        native: "Could you take a quick look at this?",
-        feedback: "take a quick look: 가볍게 훑어봐 달라고 할 때"
-      },
-      {
-        id: "item_sign_here",
-        folder: "work",
-        ko: "여기에 서명해 주세요",
-        native: "Could you sign right here, please?",
-        feedback: "서류나 접수할 때 바로 쓰는 표현"
-      },
-      {
-        id: "item_just_got_here",
-        folder: "move",
-        ko: "나 지금 막 도착했어",
-        native: "I just got here.",
-        feedback: "arrive보다 일상 회화에서 훨씬 많이 쓰는 get here"
-      },
-      {
-        id: "item_left_it",
-        folder: "move",
-        ko: "깜빡하고 안 가져왔어",
-        native: "I left it at home by mistake.",
-        feedback: "leave ~ behind / at home: 두고 오다"
-      },
-      {
-        id: "item_dead_battery",
-        folder: "move",
-        ko: "배터리가 다 닳았어",
-        native: "My phone's completely dead.",
-        feedback: "be dead: 배터리가 완전히 나갔을 때 가장 자연스러운 표현"
-      },
-      {
-        id: "item_times_up",
-        folder: "move",
-        ko: "시간이 다 됐어",
-        native: "Time's up.",
-        feedback: "가장 짧고 명확한 시간 종료 표현"
-      },
-      {
-        id: "item_love_1",
-        folder: "love",
-        ko: "조심해서 들어가",
-        native: "Get home safe.",
-        feedback: "Take care보다 연인·가족한테 훨씬 다정한 표현"
-      },
-      {
-        id: "item_love_2",
-        folder: "love",
-        ko: "오늘 하루 어땠어?",
-        native: "How was your day?",
-        feedback: "퇴근하고 만났을 때 가장 먼저 건네는 한 마디"
-      },
-      {
-        id: "item_love_3",
-        folder: "love",
-        ko: "네 생각 났어",
-        native: "I was just thinking about you.",
-        feedback: "부담 없이 다정한 감정 전할 때"
-      },
-      {
-        id: "item_shop_1",
-        folder: "shop",
-        ko: "이거 새 상품 있나요?",
-        native: "Do you have a new one in the back?",
-        feedback: "진열대 거 말고 새 제품 달라고 할 때"
-      },
-      {
-        id: "item_shop_2",
-        folder: "shop",
-        ko: "카드로 결제할게요",
-        native: "I'll pay by card.",
-        feedback: "계산대에서 바로 내뱉는 한 마디"
-      },
-      {
-        id: "item_shop_3",
-        folder: "shop",
-        ko: "조금 깎아 주실 수 있나요?",
-        native: "Could you give me a little discount?",
-        feedback: "시장이나 로컬 숍에서 부드럽게 흥정할 때"
-      },
-      {
-        id: "item_gym_1",
-        folder: "gym",
-        ko: "여기 지금 쓰고 계세요?",
-        native: "Are you using this right now?",
-        feedback: "헬스장 기구 비었는지 확인할 때 필수"
-      },
-      {
-        id: "item_gym_2",
-        folder: "gym",
-        ko: "번갈아 가면서 써도 될까요?",
-        native: "Can we work in together?",
-        feedback: "work in: 헬스장에서 세트 번갈아 쓰자는 원어민 표현"
-      },
-      {
-        id: "item_gym_3",
-        folder: "gym",
-        ko: "한 세트만 남았어요",
-        native: "I've got one set left.",
-        feedback: "누가 기다리고 있을 때 짧게 알려주기"
-      },
-      {
-        id: "item_gov_1",
-        folder: "gov",
-        ko: "제 차례 아직 멀었나요?",
-        native: "How much longer is the wait?",
-        feedback: "이민국·은행에서 대기 시간 물어볼 때"
-      },
-      {
-        id: "item_gov_2",
-        folder: "gov",
-        ko: "이 서류 어디에 내면 되나요?",
-        native: "Where should I turn this in?",
-        feedback: "turn in: 서류를 제출하다"
-      },
-      {
-        id: "item_gov_3",
-        folder: "gov",
-        ko: "제가 빠뜨린 서류가 있나요?",
-        native: "Am I missing any documents?",
-        feedback: "창구에서 서류 누락 여부 바로 확인할 때"
-      },
-      {
-        id: "item_trip_1",
-        folder: "trip",
-        ko: "체크인 좀 할게요",
-        native: "I'd like to check in, please.",
-        feedback: "호텔·공항 카운터 첫 마디"
-      },
-      {
-        id: "item_trip_2",
-        folder: "trip",
-        ko: "짐 좀 잠깐 맡길 수 있나요?",
-        native: "Could I leave my bags here for a bit?",
-        feedback: "체크인 전·체크아웃 후 짐 보관 요청"
-      },
-      {
-        id: "item_trip_3",
-        folder: "trip",
-        ko: "방금 묵은 방 체크아웃할게요",
-        native: "I'm checking out of my room.",
-        feedback: "체크아웃할 때 열쇠 건네며 한 마디"
-      },
-      {
-        id: "item_call_1",
-        folder: "call",
-        ko: "목소리가 잘 안 들려요",
-        native: "You're breaking up a little.",
-        feedback: "통화 중 끊기거나 안 들릴 때 가장 자연스러운 표현"
-      },
-      {
-        id: "item_call_2",
-        folder: "call",
-        ko: "문 앞에 두고 가 주세요",
-        native: "Just leave it at the door, please.",
-        feedback: "배달 기사님한테 전화 왔을 때"
-      },
-      {
-        id: "item_call_3",
-        folder: "call",
-        ko: "잠시 뒤에 다시 걸게요",
-        native: "I'll call you right back.",
-        feedback: "급히 끊고 다시 전화해야 할 때"
-      }
+      { id: "item_what_was_that", folder: "daily", ko: "뭐라고?", native: "Say that again? / What was that?", th: "ว่าอะไรนะครับ", th_pron: "와 아라이 나 크랍", feedback: "What?보다 부드러운 표현 · 태국어는 '와 아라이 나 크랍'" },
+      { id: "item_whats_this", folder: "daily", ko: "이게 뭐야", native: "What on earth is this? / What's this?", th: "นี่อะไรครับ", th_pron: "니 아라이 크랍", feedback: "가볍게 물어볼 때 쓰는 한 마디" },
+      { id: "item_so_what", folder: "daily", ko: "어쩌라고", native: "So what?", th: "แล้วไงครับ", th_pron: "래오 응아이 크랍", feedback: "상대 말에 맞받아칠 때 딱 한 마디" },
+      { id: "item_looks_great", folder: "daily", ko: "잘 어울린다!", native: "That looks great on you!", th: "เข้ากับคุณมากเลยครับ", th_pron: "카오 깝 쿤 막 러이 크랍", feedback: "옷이나 스타일이 잘 어울릴 때" },
+
+      { id: "item_grab_coffee", folder: "dining", ko: "커피 한 잔 마시고 올게", native: "I'm gonna grab a coffee real quick.", th: "เดี๋ยวไปซื้อกาแฟแป๊บนะครับ", th_pron: "디아오 빠이 쓰 까패 뺍 나 크랍", feedback: "잠깐 커피 사러 갔다 올 때" },
+      { id: "item_iced_please", folder: "dining", ko: "아이스로 주세요", native: "Can I get that iced, please?", th: "เอาแบบเย็นครับ", th_pron: "아오 뺍 옌 크랍", feedback: "카페 주문할 때 가장 깔끔한 표현" },
+      { id: "item_to_go", folder: "dining", ko: "포장되나요?", native: "Can I get this to go?", th: "สั่งกลับบ้านได้ไหมครับ", th_pron: "쌍 끌랍 반 다이 마이 크랍", feedback: "포장은 to go / 태국어는 끌랍 반" },
+      { id: "item_bill_please", folder: "dining", ko: "계산서 좀 주시겠어요?", native: "Could we get the check, please?", th: "เก็บเงินด้วยครับ", th_pron: "껩 응언 두어이 크랍", feedback: "태국 식당에서 계산할 땐 '껩 응언 크랍'" },
+
+      { id: "item_3rd_floor", folder: "work", ko: "3층 좀 다녀올게", native: "I'm gonna run up to the 3rd floor real quick.", th: "เดี๋ยวขึ้นไปชั้นสามแป๊บนะครับ", th_pron: "디아오 큰 빠이 찬 쌈 뺍 나 크랍", feedback: "1) run up: '러납' 2) 3rd floor: '써-드 플로어' 3) real quick" },
+      { id: "item_wait_a_sec", folder: "work", ko: "잠시만 기다려 주세요", native: "Please hold on just a moment.", th: "กรุณารอสักครู่นะครับ", th_pron: "까루나 러 싹 크루 나 크랍", feedback: "클리닉 손님 응대할 때 정중하고 부드러운 표현" },
+      { id: "item_quick_look", folder: "work", ko: "이거 좀 봐줄래?", native: "Could you take a quick look at this?", th: "ช่วยดูอันนี้หน่อยได้ไหมครับ", th_pron: "추어이 두 안 니 너이 다이 마이 크랍", feedback: "가볍게 훑어봐 달라고 할 때" },
+      { id: "item_sign_here", folder: "work", ko: "여기에 서명해 주세요", native: "Could you sign right here, please?", th: "เซ็นตรงนี้ได้เลยครับ", th_pron: "쎈 뜨롱 니 다이 러이 크랍", feedback: "서류나 접수할 때 바로 쓰는 표현" },
+
+      { id: "item_just_got_here", folder: "move", ko: "나 지금 막 도착했어", native: "I just got here.", th: "เพิ่งมาถึงครับ", th_pron: "픙 마 등 크랍", feedback: "방금 도착했다고 알릴 때" },
+      { id: "item_left_it", folder: "move", ko: "깜빡하고 안 가져왔어", native: "I left it at home by mistake.", th: "ลืมเอามาครับ", th_pron: "름 아오 마 크랍", feedback: "두고 왔을 때" },
+      { id: "item_dead_battery", folder: "move", ko: "배터리가 다 닳았어", native: "My phone's completely dead.", th: "แบตหมดแล้วครับ", th_pron: "뱃 못 래오 크랍", feedback: "배터리 다 나갔을 때" },
+      { id: "item_times_up", folder: "move", ko: "시간이 다 됐어", native: "Time's up.", th: "หมดเวลาแล้วครับ", th_pron: "못 웰라 래오 크랍", feedback: "가장 짧고 명확한 시간 종료 표현" },
+
+      { id: "item_love_1", folder: "love", ko: "조심해서 들어가", native: "Get home safe.", th: "กลับบ้านดีๆ นะครับ", th_pron: "끌랍 반 디디 나 크랍", feedback: "연인·가족한테 다정하게 건네는 말" },
+      { id: "item_love_2", folder: "love", ko: "오늘 하루 어땠어?", native: "How was your day?", th: "วันนี้เป็นยังไงบ้างครับ", th_pron: "완 니 뺀 양응아이 방 크랍", feedback: "퇴근하고 만났을 때 첫 마디" },
+      { id: "item_love_3", folder: "love", ko: "네 생각 났어", native: "I was just thinking about you.", th: "คิดถึงคุณพอดีเลยครับ", th_pron: "킷 등 쿤 퍼디 러이 크랍", feedback: "부담 없이 다정한 감정 전할 때" },
+
+      { id: "item_shop_1", folder: "shop", ko: "이거 새 상품 있나요?", native: "Do you have a new one in the back?", th: "มีอันใหม่ไหมครับ", th_pron: "미 안 마이 마이 크랍", feedback: "진열대 거 말고 새 제품 달라고 할 때" },
+      { id: "item_shop_2", folder: "shop", ko: "카드로 결제할게요", native: "I'll pay by card.", th: "จ่ายด้วยบัตรนะครับ", th_pron: "짜이 두어이 밧 나 크랍", feedback: "계산대에서 바로 내뱉는 한 마디" },
+      { id: "item_shop_3", folder: "shop", ko: "조금 깎아 주실 수 있나요?", native: "Could you give me a little discount?", th: "ลดหน่อยได้ไหมครับ", th_pron: "롯 너이 다이 마이 크랍", feedback: "로컬 숍에서 부드럽게 흥정할 때" },
+
+      { id: "item_gym_1", folder: "gym", ko: "여기 지금 쓰고 계세요?", native: "Are you using this right now?", th: "ตรงนี้มีคนเล่นอยู่ไหมครับ", th_pron: "뜨롱 니 미 콘 렌 유 마이 크랍", feedback: "헬스장 기구 비었는지 확인할 때" },
+      { id: "item_gym_2", folder: "gym", ko: "번갈아 가면서 써도 될까요?", native: "Can we work in together?", th: "เล่นสลับกันได้ไหมครับ", th_pron: "렌 쌀랍 깐 다이 마이 크랍", feedback: "세트 번갈아 쓰자고 물을 때" },
+      { id: "item_gym_3", folder: "gym", ko: "한 세트만 남았어요", native: "I've got one set left.", th: "เหลืออีกเซตเดียวครับ", th_pron: "르어 익 쎗 디아오 크랍", feedback: "누가 기다리고 있을 때 짧게 알려주기" },
+
+      { id: "item_gov_1", folder: "gov", ko: "제 차례 아직 멀었나요?", native: "How much longer is the wait?", th: "ต้องรออีกนานไหมครับ", th_pron: "떵 러 익 난 마이 크랍", feedback: "이민국·은행에서 대기 시간 물어볼 때" },
+      { id: "item_gov_2", folder: "gov", ko: "이 서류 어디에 내면 되나요?", native: "Where should I turn this in?", th: "ยื่นเอกสารตรงไหนครับ", th_pron: "은 엑까싼 뜨롱 나이 크랍", feedback: "서류 제출 창구 물을 때" },
+      { id: "item_gov_3", folder: "gov", ko: "제가 빠뜨린 서류가 있나요?", native: "Am I missing any documents?", th: "มีเอกสารอะไรขาดไหมครับ", th_pron: "미 엑까싼 아라이 캇 마이 크랍", feedback: "창구에서 서류 누락 여부 확인할 때" },
+
+      { id: "item_trip_1", folder: "trip", ko: "체크인 좀 할게요", native: "I'd like to check in, please.", th: "ขอเช็คอินหน่อยครับ", th_pron: "커 책인 너이 크랍", feedback: "호텔·공항 카운터 첫 마디" },
+      { id: "item_trip_2", folder: "trip", ko: "짐 좀 잠깐 맡길 수 있나요?", native: "Could I leave my bags here for a bit?", th: "ฝากกระเป๋าไว้ก่อนได้ไหมครับ", th_pron: "팍 끄라빠오 와이 껀 다이 마이 크랍", feedback: "짐 보관 요청할 때" },
+      { id: "item_trip_3", folder: "trip", ko: "방금 묵은 방 체크아웃할게요", native: "I'm checking out of my room.", th: "ขอเช็คเอาท์ครับ", th_pron: "커 책아옷 크랍", feedback: "체크아웃할 때" },
+
+      { id: "item_call_1", folder: "call", ko: "목소리가 잘 안 들려요", native: "You're breaking up a little.", th: "เสียงไม่ค่อยชัดครับ", th_pron: "씨앙 마이 커이 찻 크랍", feedback: "통화 중 안 들릴 때" },
+      { id: "item_call_2", folder: "call", ko: "문 앞에 두고 가 주세요", native: "Just leave it at the door, please.", th: "วางไว้หน้าประตูได้เลยครับ", th_pron: "왕 와이 나 쁘라뚜 다이 러이 크랍", feedback: "배달 기사님한테 전화 왔을 때" },
+      { id: "item_call_3", folder: "call", ko: "잠시 뒤에 다시 걸게요", native: "I'll call you right back.", th: "เดี๋ยวโทรกลับนะครับ", th_pron: "디아오 토 끌랍 나 크랍", feedback: "급히 끊고 다시 전화할 때" }
     ];
 
     let allItems = [];
-    let activeFolder = "all"; // all | daily | dining | work | move
+    let langMode = "en"; // en | th
+    let activeFolder = "all";
     let modalFolder = "daily";
     let idx = 0;
     let count = 0;
@@ -931,6 +770,7 @@
     const folderBadgeEl = document.getElementById("folder-badge");
     const koEl = document.getElementById("ko-text");
     const enEl = document.getElementById("en-text");
+    const pronEl = document.getElementById("pron-text");
     const resultBox = document.getElementById("result-box");
     const micBtn = document.getElementById("mic-btn");
     const myPlayBtn = document.getElementById("my-play-btn");
@@ -940,6 +780,70 @@
     const addModal = document.getElementById("add-modal");
     const proModal = document.getElementById("pro-modal");
     const FREE_LIMIT = 10;
+
+    function getFolderLabel(folderId) {
+      const found = FOLDERS.find((f) => f.id === folderId);
+      return found ? found.label : "💬 일상";
+    }
+
+    function getActiveItems() {
+      if (activeFolder === "all") return allItems;
+      return allItems.filter((x) => (x.folder || "daily") === activeFolder);
+    }
+
+    function getTargetText(item) {
+      if (!item) return "";
+      if (langMode === "th") return item.th || item.native;
+      return item.native;
+    }
+
+    function loadItemsFromStorage() {
+      let deleted = [];
+      let custom = [];
+      try {
+        deleted = JSON.parse(localStorage.getItem("deleted_ids") || "[]");
+        custom = JSON.parse(localStorage.getItem("custom_items") || "[]");
+      } catch (e) {}
+      const delSet = new Set(deleted);
+      allItems = [...custom, ...DEFAULT_ITEMS].filter((x) => !delSet.has(x.id));
+    }
+
+    function deleteItemById(id) {
+      try {
+        const custom = JSON.parse(localStorage.getItem("custom_items") || "[]").filter((x) => x.id !== id);
+        localStorage.setItem("custom_items", JSON.stringify(custom));
+        const deleted = JSON.parse(localStorage.getItem("deleted_ids") || "[]");
+        if (!deleted.includes(id)) {
+          deleted.push(id);
+          localStorage.setItem("deleted_ids", JSON.stringify(deleted));
+        }
+        localStorage.removeItem("status_" + id);
+        localStorage.removeItem("status_en_" + id);
+        localStorage.removeItem("status_th_" + id);
+      } catch (e) {}
+
+      loadItemsFromStorage();
+      const list = getActiveItems();
+      if (idx >= list.length) idx = Math.max(0, list.length - 1);
+      resetItemState();
+      render();
+      renderDrawer();
+    }
+
+    function isDone(id) {
+      try {
+        if (langMode === "th") return localStorage.getItem("status_th_" + id) === "done";
+        return localStorage.getItem("status_en_" + id) === "done" || localStorage.getItem("status_" + id) === "done";
+      } catch (e) { return false; }
+    }
+
+    function setDone(id, val) {
+      try {
+        const key = langMode === "th" ? "status_th_" + id : "status_en_" + id;
+        if (val) localStorage.setItem(key, "done");
+        else localStorage.removeItem(key);
+      } catch (e) {}
+    }
 
     function getCustomCount() {
       try {
@@ -973,58 +877,6 @@
         submitBtn.style.display = "block";
       }
       proModal.classList.add("open");
-    }
-
-    function getFolderLabel(folderId) {
-      const found = FOLDERS.find((f) => f.id === folderId);
-      return found ? found.label : "💬 일상";
-    }
-
-    function getActiveItems() {
-      if (activeFolder === "all") return allItems;
-      return allItems.filter((x) => (x.folder || "daily") === activeFolder);
-    }
-
-    function loadItemsFromStorage() {
-      let deleted = [];
-      let custom = [];
-      try {
-        deleted = JSON.parse(localStorage.getItem("deleted_ids") || "[]");
-        custom = JSON.parse(localStorage.getItem("custom_items") || "[]");
-      } catch (e) {}
-      const delSet = new Set(deleted);
-      allItems = [...custom, ...DEFAULT_ITEMS].filter((x) => !delSet.has(x.id));
-    }
-
-    function deleteItemById(id) {
-      try {
-        const custom = JSON.parse(localStorage.getItem("custom_items") || "[]").filter((x) => x.id !== id);
-        localStorage.setItem("custom_items", JSON.stringify(custom));
-        const deleted = JSON.parse(localStorage.getItem("deleted_ids") || "[]");
-        if (!deleted.includes(id)) {
-          deleted.push(id);
-          localStorage.setItem("deleted_ids", JSON.stringify(deleted));
-        }
-        localStorage.removeItem("status_" + id);
-      } catch (e) {}
-
-      loadItemsFromStorage();
-      const list = getActiveItems();
-      if (idx >= list.length) idx = Math.max(0, list.length - 1);
-      resetItemState();
-      render();
-      renderDrawer();
-    }
-
-    function isDone(id) {
-      try { return localStorage.getItem("status_" + id) === "done"; } catch (e) { return false; }
-    }
-
-    function setDone(id, val) {
-      try {
-        if (val) localStorage.setItem("status_" + id, "done");
-        else localStorage.removeItem("status_" + id);
-      } catch (e) {}
     }
 
     function openDrawer() {
@@ -1099,7 +951,7 @@
         const mainBtn = document.createElement("button");
         mainBtn.type = "button";
         mainBtn.className = "hist-main";
-        mainBtn.innerHTML = `<div class="hist-ko">${it.ko}</div><div class="hist-en">${it.native}</div>`;
+        mainBtn.innerHTML = `<div class="hist-ko">${it.ko}</div><div class="hist-en">${getTargetText(it)}</div>`;
         mainBtn.addEventListener("click", () => {
           stopAllRecording(false);
           idx = realIdx;
@@ -1138,14 +990,15 @@
       if (!text) return;
       audioEl.pause();
       const clean = text.split("/")[0].trim();
-      const ttsUrl = "https://translate.google.com/translate_tts?ie=UTF-8&tl=en&client=tw-ob&q=" + encodeURIComponent(clean);
+      const tl = langMode === "th" ? "th" : "en";
+      const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${tl}&client=tw-ob&q=` + encodeURIComponent(clean);
       audioEl.src = ttsUrl;
       audioEl.play().catch(() => {
         if ("speechSynthesis" in window) {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(clean);
-          u.lang = "en-US";
-          u.rate = 0.95;
+          u.lang = langMode === "th" ? "th-TH" : "en-US";
+          u.rate = langMode === "th" ? 0.88 : 0.95;
           window.speechSynthesis.speak(u);
         }
       });
@@ -1215,7 +1068,7 @@
     }
 
     function renderComparison(target, recognized) {
-      if (!recognized) {
+      if (!recognized || langMode === "th") {
         enEl.textContent = target;
         return;
       }
@@ -1236,12 +1089,16 @@
     }
 
     function render() {
+      document.getElementById("lang-en-btn").classList.toggle("active", langMode === "en");
+      document.getElementById("lang-th-btn").classList.toggle("active", langMode === "th");
+
       const list = getActiveItems();
       if (!list.length) {
         counterEl.textContent = "0 / 0";
         folderBadgeEl.textContent = activeFolder === "all" ? "전체" : getFolderLabel(activeFolder);
         koEl.textContent = "문장이 비어 있어요";
         enEl.textContent = "오른쪽 위 '+'로 추가해 보세요";
+        pronEl.style.display = "none";
         resultBox.style.display = "none";
         return;
       }
@@ -1251,7 +1108,14 @@
       counterEl.textContent = `${idx + 1} / ${list.length}`;
       folderBadgeEl.textContent = getFolderLabel(item.folder);
       koEl.textContent = item.ko;
-      renderComparison(item.native, lastRecognized);
+      renderComparison(getTargetText(item), lastRecognized);
+
+      if (langMode === "th" && item.th_pron) {
+        pronEl.textContent = `[${item.th_pron}]`;
+        pronEl.style.display = "block";
+      } else {
+        pronEl.style.display = "none";
+      }
 
       micBtn.classList.toggle("recording", isRecording);
       micBtn.textContent = isRecording ? "⏹ 녹음 정지" : "🎙️ 내 발음 녹음";
@@ -1376,7 +1240,7 @@
         lastRecognized = "";
         recordedBuffer = null;
         pcmChunks = [];
-        statusMessage = "🔴 녹음 중... 영어로 말씀하신 뒤 ⏹ 누르세요 (5초 후 자동 정지)";
+        statusMessage = "🔴 녹음 중... 말씀하신 뒤 ⏹ 누르세요 (5초 후 자동 정지)";
         isRecording = true;
         render();
 
@@ -1403,7 +1267,7 @@
           const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (SR) {
             speechRec = new SR();
-            speechRec.lang = "en-US";
+            speechRec.lang = langMode === "th" ? "th-TH" : "en-US";
             speechRec.interimResults = true;
             speechRec.continuous = false;
             speechRec.onresult = (event) => {
@@ -1464,7 +1328,21 @@
       if (justSwiped) return;
       const list = getActiveItems();
       const item = list[idx];
-      if (item) playTTS(item.native);
+      if (item) playTTS(getTargetText(item));
+    });
+
+    document.getElementById("lang-en-btn").addEventListener("click", () => {
+      stopAllRecording(false);
+      langMode = "en";
+      resetItemState();
+      render();
+    });
+
+    document.getElementById("lang-th-btn").addEventListener("click", () => {
+      stopAllRecording(false);
+      langMode = "th";
+      resetItemState();
+      render();
     });
 
     document.getElementById("drawer-btn").addEventListener("click", openDrawer);
@@ -1526,23 +1404,29 @@
       addModal.classList.remove("open");
     });
 
-    async function translateKoreanToEnglish(ko) {
-      const key = ko.trim();
-      if (NATIVE_DICT[key]) {
-        return { native: NATIVE_DICT[key][0], feedback: NATIVE_DICT[key][1] };
-      }
+    async function translateOne(ko, tl) {
       try {
-        const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=ko&tl=en&dt=t&q=" + encodeURIComponent(key);
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=ko&tl=${tl}&dt=t&q=` + encodeURIComponent(ko);
         const res = await fetch(url);
         if (res.ok) {
           const data = await res.json();
-          const en = (data && data[0] && data[0].map((x) => x[0]).join("")) || "";
-          if (en.trim()) {
-            return { native: en.trim(), feedback: "자동 번역으로 추가된 문장" };
-          }
+          const out = (data && data[0] && data[0].map((x) => x[0]).join("")) || "";
+          if (out.trim()) return out.trim();
         }
       } catch (e) {}
-      return { native: key, feedback: "번역 연결 실패 — 네트워크 확인 후 다시 추가해 주세요." };
+      return "";
+    }
+
+    async function translateKoreanBoth(ko) {
+      const key = ko.trim();
+      if (NATIVE_DICT[key]) return NATIVE_DICT[key];
+      const [en, th] = await Promise.all([translateOne(key, "en"), translateOne(key, "th")]);
+      return {
+        native: en || key,
+        th: th || key,
+        th_pron: "",
+        feedback: en ? "자동 번역으로 추가된 문장" : "번역 연결 실패 — 네트워크 확인 후 다시 추가해 주세요."
+      };
     }
 
     document.getElementById("add-save").addEventListener("click", async () => {
@@ -1553,14 +1437,16 @@
       saveBtn.disabled = true;
       saveBtn.textContent = "변환 중...";
 
-      const { native, feedback } = await translateKoreanToEnglish(ko);
+      const res = await translateKoreanBoth(ko);
 
       const newItem = {
         id: "custom_" + Date.now(),
         folder: modalFolder,
         ko,
-        native,
-        feedback
+        native: res.native,
+        th: res.th,
+        th_pron: res.th_pron || "",
+        feedback: res.feedback
       };
       try {
         const custom = JSON.parse(localStorage.getItem("custom_items") || "[]");
