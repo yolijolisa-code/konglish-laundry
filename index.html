@@ -1088,7 +1088,8 @@
             idx = Math.max(0, allItems.findIndex((x) => x.id === it.id));
             resetItemState();
             render();
-            closeDrawer();
+            renderDrawer();
+            playTTS(getTargetText(it), langMode);
           });
           listEl.appendChild(row);
         });
@@ -1124,7 +1125,8 @@
                 idx = fIdx;
                 resetItemState();
                 render();
-                closeDrawer();
+                renderDrawer();
+                playTTS(getTargetText(it), langMode);
               });
               wrap.appendChild(row);
             });
