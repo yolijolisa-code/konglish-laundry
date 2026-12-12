@@ -227,7 +227,6 @@
 
       <div class="answer-box">
         <div class="pron" id="pron-text"></div>
-        <div class="th" id="th-text"></div>
         <div class="words" id="words-box"></div>
       </div>
     </div>
@@ -422,7 +421,6 @@
             <div class="arch-date">${item.date} · ${item.day}일차</div>
             <div class="arch-ko">${item.ko}</div>
             <div class="arch-pron">${item.pron}</div>
-            <div class="arch-th">${item.th}</div>
           `;
           el.addEventListener("click", () => speakThai(item.th));
           archView.appendChild(el);
@@ -438,7 +436,6 @@
       const item = SENTENCES[state.idx % SENTENCES.length];
       document.getElementById("ko-text").textContent = item.ko;
       document.getElementById("pron-text").textContent = item.pron;
-      document.getElementById("th-text").textContent = item.th;
 
       const wordsBox = document.getElementById("words-box");
       wordsBox.innerHTML = "";
