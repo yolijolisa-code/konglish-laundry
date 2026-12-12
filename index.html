@@ -1771,7 +1771,7 @@
     // and speaking actually starts; otherwise the caller tries audio.
     async function speakWithSpeechSynthesis(text, lang, onResult) {
       if (!("speechSynthesis" in window)) return false;
-      const want = lang === "th" ? "th" : "en";
+      const want = lang === "th" ? "th" : (lang === "ko" ? "ko" : "en");
       const voices = await getSpeechVoices();
       const voice = voices.find((v) => (v.lang || "").toLowerCase().startsWith(want))
         || voices.find((v) => (v.lang || "").toLowerCase().startsWith(want + "-"));
@@ -1779,7 +1779,7 @@
       try {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = lang === "th" ? "th-TH" : "en-US";
+        u.lang = lang === "th" ? "th-TH" : (lang === "ko" ? "ko-KR" : "en-US");
         u.voice = voice;
         u.rate = lang === "th" ? 0.88 : 0.95;
         let started = false;
@@ -2630,11 +2630,51 @@
       }
     }
 
-    function playOneShotTTS(text, tl) {
-      return new Promise((resolve) => {
-        if (!text) { resolve(); return; }
+    function playOneShotTTS(text, tl, sid) {
+      return new Promise(async (resolve) => {
+        if (!text || !radioActive || radioSessionId !== sid) { resolve(); return; }
         const clean = text.split("/")[0].trim();
-        const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(clean)}`;
+
+        // 1) Try native speechSynthesis first (works reliably on iOS once unlocked)
+        if ("speechSynthesis" in window) {
+          try {
+            const voices = await getSpeechVoices();
+            const voice = voices.find((v) => (v.lang || "").toLowerCase().startsWith(tl))
+              || voices.find((v) => (v.lang || "").toLowerCase().startsWith(tl + "-"));
+            if (voice) {
+              const spoken = await new Promise((resSpeech) => {
+                let started = false;
+                let finished = false;
+                const doneSpeech = (ok) => {
+                  if (finished) return;
+                  finished = true;
+                  resSpeech(ok);
+                };
+                try {
+                  window.speechSynthesis.cancel();
+                  const u = new SpeechSynthesisUtterance(clean);
+                  u.lang = tl === "th" ? "th-TH" : (tl === "ko" ? "ko-KR" : "en-US");
+                  u.voice = voice;
+                  u.rate = tl === "th" ? 0.88 : 0.95;
+                  u.onstart = () => { started = true; };
+                  u.onend = () => doneSpeech(true);
+                  u.onerror = () => doneSpeech(false);
+                  window.speechSynthesis.speak(u);
+                  setTimeout(() => { if (!started) doneSpeech(false); }, 1100);
+                  setTimeout(() => doneSpeech(true), 8000);
+                } catch (e) {
+                  doneSpeech(false);
+                }
+              });
+              if (spoken) { resolve(); return; }
+            }
+          } catch (e) {}
+        }
+
+        if (!radioActive || radioSessionId !== sid) { resolve(); return; }
+
+        // 2) Fallback to translate.google.com TTS on unlocked audioEl
+        const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${encodeURIComponent(tl)}&client=tw-ob&q=${encodeURIComponent(clean)}`;
         let done = false;
         const finish = () => {
           if (done) return;
@@ -2643,25 +2683,9 @@
         };
         const safety = setTimeout(finish, 8000);
         audioEl.onended = () => { clearTimeout(safety); finish(); };
-        audioEl.onerror = () => {
-          clearTimeout(safety);
-          if ("speechSynthesis" in window) {
-            try {
-              const u = new SpeechSynthesisUtterance(clean);
-              u.lang = tl === "th" ? "th-TH" : (tl === "ko" ? "ko-KR" : "en-US");
-              u.onend = finish;
-              u.onerror = finish;
-              window.speechSynthesis.speak(u);
-              return;
-            } catch (e) {}
-          }
-          finish();
-        };
+        audioEl.onerror = () => { clearTimeout(safety); finish(); };
         audioEl.src = url;
-        audioEl.play().catch(() => {
-          clearTimeout(safety);
-          audioEl.onerror();
-        });
+        audioEl.play().catch(() => { clearTimeout(safety); finish(); });
       });
     }
 
@@ -2692,6 +2716,20 @@
         stopRadio();
         return;
       }
+      // Unlock iOS audio & speechSynthesis synchronously inside click gesture
+      try {
+        audioEl.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+        audioEl.play().catch(() => {});
+      } catch (e) {}
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const wake = new SpeechSynthesisUtterance(" ");
+          wake.volume = 0;
+          window.speechSynthesis.speak(wake);
+        } catch (e) {}
+      }
+
       const list = getRadioPlaylist();
       if (!list.length) return;
       stopAllRecording(false);
@@ -2714,12 +2752,12 @@
         idx = Math.max(0, fItems.findIndex((x) => x.id === item.id));
         renderHomeList();
 
-        await playOneShotTTS(item.ko, "ko");
+        await playOneShotTTS(item.ko, "ko", sid);
         if (!radioActive || radioSessionId !== sid) break;
         const ok1 = await waitMs(700, sid);
         if (!ok1) break;
 
-        await playOneShotTTS(getTargetText(item), langMode === "th" ? "th" : "en");
+        await playOneShotTTS(getTargetText(item), langMode === "th" ? "th" : "en", sid);
         if (!radioActive || radioSessionId !== sid) break;
         const ok2 = await waitMs(2800, sid);
         if (!ok2) break;
