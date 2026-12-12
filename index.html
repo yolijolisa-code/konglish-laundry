@@ -1917,6 +1917,54 @@
     }
 
     window.addEventListener("DOMContentLoaded", initData);
+
+    // Auto-check for newer index.html on open / resume and reload once cleanly
+    (function setupAutoUpdate() {
+      let baseHash = null;
+      function simpleHash(str) {
+        let h = 0;
+        for (let i = 0; i < str.length; i++) {
+          h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+        }
+        return String(h) + "_" + str.length;
+      }
+      if (location.search.includes("_r=")) {
+        try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+      }
+      async function checkUpdate() {
+        try {
+          const res = await fetch(location.pathname + "?_chk=" + Date.now(), { cache: "no-store" });
+          if (!res.ok) return;
+          const html = await res.text();
+          if (!html || html.length < 1000) return;
+          const h = simpleHash(html);
+          const prevSaved = localStorage.getItem("app_html_hash");
+          if (baseHash === null) {
+            baseHash = h;
+            if (prevSaved && prevSaved !== h && sessionStorage.getItem("reloaded_hash") !== h) {
+              sessionStorage.setItem("reloaded_hash", h);
+              localStorage.setItem("app_html_hash", h);
+              location.replace(location.pathname + "?_r=" + Date.now());
+              return;
+            }
+            localStorage.setItem("app_html_hash", h);
+            return;
+          }
+          if (h !== baseHash && sessionStorage.getItem("reloaded_hash") !== h) {
+            sessionStorage.setItem("reloaded_hash", h);
+            localStorage.setItem("app_html_hash", h);
+            location.replace(location.pathname + "?_r=" + Date.now());
+          }
+        } catch (e) {}
+      }
+      window.addEventListener("load", () => setTimeout(checkUpdate, 800));
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") checkUpdate();
+      });
+      window.addEventListener("pageshow", (e) => {
+        if (e.persisted) checkUpdate();
+      });
+    })();
   </script>
 </body>
 </html>
