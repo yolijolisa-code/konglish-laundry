@@ -568,18 +568,18 @@
       font-size: 14.5px;
       font-weight: 700;
       color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      word-break: keep-all;
+      line-height: 1.35;
     }
 
     .hist-en {
       font-size: 12px;
       color: var(--sub);
       margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      word-break: keep-all;
+      line-height: 1.35;
     }
 
     .del-btn {
@@ -927,6 +927,19 @@
     .home-row-text {
       flex: 1;
       min-width: 0;
+    }
+    .home-chevron-btn {
+      flex-shrink: 0;
+      width: 32px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      color: #9ca3af;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
     }
     .home-detail-btn {
       flex-shrink: 0;
@@ -1402,11 +1415,12 @@
         onPlay();
       });
 
-      const detailBtn = document.createElement("button");
-      detailBtn.type = "button";
-      detailBtn.className = "home-detail-btn";
-      detailBtn.textContent = "상세 >";
-      detailBtn.addEventListener("click", (e) => {
+      const chevronBtn = document.createElement("button");
+      chevronBtn.type = "button";
+      chevronBtn.className = "home-chevron-btn";
+      chevronBtn.setAttribute("aria-label", "상세 보기");
+      chevronBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>`;
+      chevronBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         onDetail();
       });
@@ -1416,7 +1430,7 @@
 
       row.addEventListener("touchstart", (e) => {
         if (e.touches.length !== 1) return;
-        if (e.target.closest(".home-detail-btn")) return;
+        if (e.target.closest(".home-chevron-btn")) return;
         swipeStartX = e.touches[0].clientX;
         swipeStartY = e.touches[0].clientY;
         swipeDx = 0;
@@ -1556,7 +1570,7 @@
       row.addEventListener("touchcancel", finishItemTouch);
 
       row.appendChild(playBtn);
-      row.appendChild(detailBtn);
+      row.appendChild(chevronBtn);
       return row;
     }
 
