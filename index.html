@@ -1079,6 +1079,7 @@
 
   <script>
     const FOLDERS = [
+      { id: "toilet", label: "🚽 화장실" },
       { id: "daily", label: "💬 일상" },
       { id: "pit", label: "🔌 삣(끄다·닫다)" },
       { id: "peds_greet", label: "🧒 소아과·인사·접수" },
@@ -1092,7 +1093,6 @@
       { id: "guest_place", label: "🚻 손님·시설·위치" },
       { id: "guest_etc", label: "👋 손님·원장님·기타" },
       { id: "family_meal", label: "🍽️ 가족 식사" },
-      { id: "toilet", label: "🚽 화장실" },
       { id: "mastered", label: "✅ 마스터" },
     ];
 
@@ -1364,8 +1364,13 @@
           byId.delete(id);
         }
       });
-      byId.forEach((f) => out.push(f));
-      return out;
+      const addedTop = [];
+      const addedBottom = [];
+      byId.forEach((f) => {
+        if (f.id === "mastered") addedBottom.push(f);
+        else addedTop.push(f);
+      });
+      return [...addedTop, ...out, ...addedBottom];
     }
 
     function saveFolderOrder(ordered) {
