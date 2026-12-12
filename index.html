@@ -773,6 +773,7 @@
 
   <script>
     const FOLDERS = [
+      { id: "daily", label: "💬 일상" },
       { id: "peds_greet", label: "🧒 소아과·인사·접수" },
       { id: "peds_symptom", label: "🤒 소아과·증상 묻기" },
       { id: "peds_care", label: "🩺 소아과·진료 안내" },
@@ -803,8 +804,8 @@
     };
 
     const DEFAULT_ITEMS = [
-
-
+      { id: "item_shower_first", folder: "daily", ko: "먼저 씻을게", native: "I'm gonna shower first.", th: "อาบน้ำก่อนนะ", th_pron: "아압남 껀 나", th_chunks: "อาบน้ำ|ก่อน|นะ", feedback_en: "gonna=~할 거야 · shower=씻다/샤워하다 · first=먼저", feedback_th: "아압남=씻다(샤워하다) · 껀=먼저 · 나=부드러운 끝말" },
+      { id: "item_eat_first", folder: "daily", ko: "먼저 밥 먹을게", native: "I'm gonna eat first.", th: "กินข้าวก่อนนะ", th_pron: "낀 카오 껀 나", th_chunks: "กิน|ข้าว|ก่อน|นะ", feedback_en: "gonna=~할 거야 · eat=밥 먹다 · first=먼저", feedback_th: "낀=먹다 · 카오=밥 · 껀=먼저 · 나=부드러운 끝말" },
       { id: "item_3rd_floor", folder: "peds_care", ko: "3층 좀 다녀올게", native: "I'm gonna run up to the 3rd floor real quick.", th: "เดี๋ยวขึ้นไปชั้นสามแป๊บนะครับ", th_pron: "디아오 큰 빠이 찬 쌈 뺍 나 크랍", th_chunks: "เดี๋ยว|ขึ้น|ไป|ชั้น|สาม|แป๊บ|นะ|ครับ", feedback_en: "gonna=~할 거야 · run up=후딱 올라가다 · 3rd floor=3층 · real quick=아주 빨리", feedback_th: "디아오=잠깐 · 큰 빠이=올라가다 · 찬 쌈=3층 · 뺍=아주 잠깐 · 나=부드러운 끝말" },
 
 
