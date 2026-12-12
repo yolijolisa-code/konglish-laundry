@@ -1079,6 +1079,13 @@
 
   <script>
     const FOLDERS = [
+      { id: "home", label: "🏠 집" },
+      { id: "clinic", label: "🏥 클리닉" },
+      { id: "gym", label: "💪 헬스장" },
+      { id: "cafe", label: "☕ 카페" },
+      { id: "family_meal", label: "🍽️ 식당" },
+      { id: "mall", label: "🛍️ 쇼핑몰" },
+      { id: "mart", label: "🏪 편의점·마트" },
       { id: "toilet", label: "🚽 화장실" },
       { id: "pit", label: "🔌 삣(끄다·닫다)" },
       { id: "peds_greet", label: "🧒 소아과·인사·접수" },
@@ -1086,7 +1093,6 @@
       { id: "peds_care", label: "🩺 소아과·진료 안내" },
       { id: "peds_pay", label: "💳 소아과·결제·예약" },
       { id: "guest_wait", label: "🙋 손님·진료·대기" },
-      { id: "family_meal", label: "🍽️ 식당" },
       { id: "mastered", label: "✅ 마스터" },
     ];
 
@@ -1114,8 +1120,8 @@
     };
 
     const DEFAULT_ITEMS = [
-      { id: "item_no_need", folder: "family_meal", ko: "필요 없어요", native: "I don't need it.", th: "ไม่จำเป็นครับ", th_pron: "마이 쩜뻰 크랍", th_chunks: "ไม่|จำเป็น|ครับ", feedback_en: "don't need=필요 없다", feedback_th: "마이=~아니다 · 쩜뻰=필요하다 · 크랍=남자 존칭" },
-      { id: "item_next_time", folder: "family_meal", ko: "다음에요", native: "Next time.", th: "ครั้งหน้าครับ", th_pron: "크랑 나 크랍", th_chunks: "ครั้ง|หน้า|ครับ", feedback_en: "next time=다음에", feedback_th: "크랑=번/차례 · 나=다음/앞 · 크랍=남자 존칭" },
+      { id: "item_no_need", folder: "mart", ko: "필요 없어요", native: "I don't need it.", th: "ไม่จำเป็นครับ", th_pron: "마이 쩜뻰 크랍", th_chunks: "ไม่|จำเป็น|ครับ", feedback_en: "don't need=필요 없다", feedback_th: "마이=~아니다 · 쩜뻰=필요하다 · 크랍=남자 존칭" },
+      { id: "item_next_time", folder: "mart", ko: "다음에요", native: "Next time.", th: "ครั้งหน้าครับ", th_pron: "크랑 나 크랍", th_chunks: "ครั้ง|หน้า|ครับ", feedback_en: "next time=다음에", feedback_th: "크랑=번/차례 · 나=다음/앞 · 크랍=남자 존칭" },
       { id: "item_guest_e1", folder: "peds_greet", ko: "원장님(남파) 계세요?", native: "Is Dr. Namfah here?", th: "คุณหมอน้ำฟ้าอยู่ไหมครับ", th_pron: "쿤머 남파 유 마이 크랍", th_chunks: "คุณหมอ|น้ำฟ้า|อยู่|ไหม|ครับ", feedback_en: "Dr. Namfah=남파 원장님", feedback_th: "쿤머 남파=남파 선생님 · 유=계시다 · 마이=~인가요" },
       { id: "item_guest_e2", folder: "peds_greet", ko: "잠깐만 나갔다 올게요", native: "I'll step out for a second.", th: "เดี๋ยวออกไปข้างนอกแป๊บนะครับ", th_pron: "디아오 억 빠이 캉넉 뺍 나 크랍", th_chunks: "เดี๋ยว|ออก|ไป|ข้างนอก|แป๊บ|นะ|ครับ", feedback_en: "step out=잠깐 나갔다 오다", feedback_th: "디아오=잠깐 · 억 빠이=나가다 · 캉넉=밖 · 뺍=아주 잠깐" },
       { id: "item_guest_e3", folder: "peds_greet", ko: "한국분이세요?", native: "Are you Korean?", th: "เป็นคนเกาหลีเหรอครับ", th_pron: "뺀 콘 까올리 러 크랍", th_chunks: "เป็น|คน|เกาหลี|เหรอ|ครับ", feedback_en: "Korean=한국인", feedback_th: "뺀=~이다 · 콘 까올리=한국 사람 · 러=~인가요" },
@@ -1327,7 +1333,14 @@
       setTimeout(() => inp.focus(), 50);
     }
 
+    const FOLDER_LAYOUT_VER = "2026-12-12-places-v1";
     function getOrderedFolders() {
+      try {
+        if (localStorage.getItem("folder_layout_ver") !== FOLDER_LAYOUT_VER) {
+          localStorage.removeItem("folder_order");
+          localStorage.setItem("folder_layout_ver", FOLDER_LAYOUT_VER);
+        }
+      } catch (e) {}
       let saved = [];
       try { saved = JSON.parse(localStorage.getItem("folder_order") || "[]"); } catch (e) {}
       if (!Array.isArray(saved) || !saved.length) return [...FOLDERS];
