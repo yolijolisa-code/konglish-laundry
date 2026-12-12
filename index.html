@@ -1078,6 +1078,7 @@
       { id: "guest_med", label: "💊 손님·약·복용법" },
       { id: "guest_place", label: "🚻 손님·시설·위치" },
       { id: "guest_etc", label: "👋 손님·원장님·기타" },
+      { id: "family_meal", label: "🍽️ 가족 식사" },
     ];
 
     const NATIVE_DICT = {
@@ -1161,6 +1162,11 @@
       { id: "item_guest_e1", folder: "guest_etc", ko: "원장님(남파) 계세요?", native: "Is Dr. Namfah here?", th: "คุณหมอน้ำฟ้าอยู่ไหมคะ", th_pron: "쿤머 남파 유 마이 카", th_chunks: "คุณหมอ|น้ำฟ้า|อยู่|ไหม|คะ", feedback_en: "Dr. Namfah=남파 원장님", feedback_th: "쿤머 남파=남파 선생님 · 유=계시다 · 마이=~인가요" },
       { id: "item_guest_e2", folder: "guest_etc", ko: "잠깐만 나갔다 올게요", native: "I'll step out for a second.", th: "เดี๋ยวออกไปข้างนอกแป๊บนะคะ", th_pron: "디아오 억 빠이 캉넉 뺍 나 카", th_chunks: "เดี๋ยว|ออก|ไป|ข้างนอก|แป๊บ|นะ|คะ", feedback_en: "step out=잠깐 나갔다 오다", feedback_th: "디아오=잠깐 · 억 빠이=나가다 · 캉넉=밖 · 뺍=아주 잠깐" },
       { id: "item_guest_e3", folder: "guest_etc", ko: "한국분이세요?", native: "Are you Korean?", th: "เป็นคนเกาหลีเหรอคะ", th_pron: "뺀 콘 까올리 러 카", th_chunks: "เป็น|คน|เกาหลี|เหรอ|คะ", feedback_en: "Korean=한국인", feedback_th: "뺀=~이다 · 콘 까올리=한국 사람 · 러=~인가요" },
+      { id: "item_fam_1", folder: "family_meal", ko: "뭐 먹고 싶어요?", native: "What would you like to eat?", th: "อยากกินอะไรคะ", th_pron: "약 낀 아라이 카", th_chunks: "อยาก|กิน|อะไร|คะ", feedback_en: "would like to eat=먹고 싶다", feedback_th: "약=~하고 싶다 · 낀=먹다 · 아라이=뭐 (답: 아라이 꺼 다이 크랍=아무거나 좋아요)" },
+      { id: "item_fam_2", folder: "family_meal", ko: "매운 거 먹을 수 있어요?", native: "Can you eat spicy food?", th: "กินเผ็ดได้ไหมคะ", th_pron: "낀 펫 다이 마이 카", th_chunks: "กิน|เผ็ด|ได้|ไหม|คะ", feedback_en: "spicy=매운", feedback_th: "낀=먹다 · 펫=맵다 · 다이 마이=가능해요? (답: 낀 다이 크랍 / 닉너이=조금)" },
+      { id: "item_fam_3", folder: "family_meal", ko: "맛있어요?", native: "Is it delicious?", th: "อร่อยไหมคะ", th_pron: "아러이 마이 카", th_chunks: "อร่อย|ไหม|คะ", feedback_en: "delicious=맛있는", feedback_th: "아러이=맛있다 · 마이=~인가요? (답: 아러이 막 크랍=진짜 맛있어요)" },
+      { id: "item_fam_4", folder: "family_meal", ko: "배불러요? (다 먹었어요?)", native: "Are you full yet?", th: "อิ่มหรือยังคะ", th_pron: "임 르 양 카", th_chunks: "อิ่ม|หรือยัง|คะ", feedback_en: "full=배부른 · yet=벌써", feedback_th: "임=배부르다 · 르 양=~했나요? (답: 임 래오 크랍=배불러요)" },
+      { id: "item_fam_5", folder: "family_meal", ko: "많이 드세요", native: "Please eat a lot.", th: "กินเยอะๆ นะคะ", th_pron: "낀 여여 나 카", th_chunks: "กิน|เยอะๆ|นะ|คะ", feedback_en: "eat a lot=많이 먹다", feedback_th: "낀=먹다 · 여여=많이많이 · 나=부드러운 권유" },
     ];
 
     let allItems = [];
@@ -1303,7 +1309,8 @@
       guest_pay: "#14b8a6",
       guest_med: "#6366f1",
       guest_place: "#84cc16",
-      guest_etc: "#64748b"
+      guest_etc: "#64748b",
+      family_meal: "#e11d48"
     };
     function getFolderNames() {
       try { return JSON.parse(localStorage.getItem("folder_names") || "{}"); } catch (e) { return {}; }
