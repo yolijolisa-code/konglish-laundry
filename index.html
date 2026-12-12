@@ -1079,6 +1079,11 @@
 
   <script>
     const FOLDERS = [
+      { id: "wait_time", label: "⏳ 기다림·시간" },
+      { id: "joy_thanks", label: "😄 좋음·고마움" },
+      { id: "curious_ask", label: "🤔 궁금함·확인" },
+      { id: "request_help", label: "🙏 부탁·요청" },
+      { id: "decline_ok", label: "🙅 거절·괜찮음" },
       { id: "home", label: "🏠 집" },
       { id: "clinic", label: "🏥 클리닉" },
       { id: "gym", label: "💪 헬스장" },
@@ -1120,6 +1125,11 @@
     };
 
     const DEFAULT_ITEMS = [
+      { id: "item_emo_wait_1", folder: "wait_time", ko: "얼마나 걸려요?", native: "How long does it take?", th: "ใช้เวลานานไหมครับ", th_pron: "차이 웰라 난 마이 크랍", th_chunks: "ใช้|เวลา|นาน|ไหม|ครับ", feedback_en: "How long=얼마나 · take=걸리다", feedback_th: "차이 웰라=시간이 걸리다 · 난=오래 · 마이=~인가요" },
+      { id: "item_emo_joy_1", folder: "joy_thanks", ko: "진짜 좋아요 / 최고예요", native: "It's really great!", th: "ดีมากเลยครับ", th_pron: "디 막 러이 크랍", th_chunks: "ดี|มาก|เลย|ครับ", feedback_en: "really great=진짜 좋다", feedback_th: "디=좋다 · 막=많이/매우 · 러이=정말/완전" },
+      { id: "item_emo_ask_1", folder: "curious_ask", ko: "이거 무슨 뜻이에요?", native: "What does this mean?", th: "อันนี้แปลว่าอะไรครับ", th_pron: "안 니 쁠래 와 아라이 크랍", th_chunks: "อันนี้|แปลว่า|อะไร|ครับ", feedback_en: "mean=뜻하다", feedback_th: "안 니=이거 · 쁠래 와=~라는 뜻이다 · 아라이=무엇" },
+      { id: "item_emo_req_1", folder: "request_help", ko: "이거 좀 도와주세요", native: "Could you help me with this?", th: "ช่วยอันนี้หน่อยครับ", th_pron: "추어이 안 니 너이 크랍", th_chunks: "ช่วย|อันนี้|หน่อย|ครับ", feedback_en: "help with this=이거 도와주다", feedback_th: "추어이=도와주세요 · 안 니=이거 · 너이=좀" },
+      { id: "item_emo_dec_1", folder: "decline_ok", ko: "괜찮아요 / 됐어요", native: "It's okay / No worries.", th: "ไม่เป็นไรครับ", th_pron: "마이 뺀라이 크랍", th_chunks: "ไม่เป็นไร|ครับ", feedback_en: "No worries=괜찮아요", feedback_th: "마이 뺀라이=괜찮아요/별일 아니에요" },
       { id: "item_home_1", folder: "home", ko: "배고파요", native: "I'm hungry.", th: "หิวข้าวแล้วครับ", th_pron: "히우 카오 래오 크랍", th_chunks: "หิว|ข้าว|แล้ว|ครับ", feedback_en: "hungry=배고프다", feedback_th: "히우=배고프다 · 카오=밥 · 래오=벌써/이제" },
       { id: "item_home_2", folder: "home", ko: "금방 다녀올게요", native: "I'll be right back.", th: "เดี๋ยวมานะครับ", th_pron: "디아오 마 나 크랍", th_chunks: "เดี๋ยว|มา|นะ|ครับ", feedback_en: "be right back=금방 돌아오다", feedback_th: "디아오=잠깐/곧 · 마=오다 · 나=부드러운 끝말" },
       { id: "item_home_3", folder: "home", ko: "이거 어디 있어요?", native: "Where is this?", th: "อันนี้อยู่ไหนครับ", th_pron: "안 니 유 나이 크랍", th_chunks: "อันนี้|อยู่|ไหน|ครับ", feedback_en: "Where is=어디 있어요", feedback_th: "안 니=이거 · 유=있다 · 나이=어디" },
@@ -1338,7 +1348,7 @@
       setTimeout(() => inp.focus(), 50);
     }
 
-    const FOLDER_LAYOUT_VER = "2026-12-12-places-v1";
+    const FOLDER_LAYOUT_VER = "2026-12-12-emotion-v2";
     function getOrderedFolders() {
       try {
         if (localStorage.getItem("folder_layout_ver") !== FOLDER_LAYOUT_VER) {
