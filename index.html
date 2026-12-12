@@ -1561,7 +1561,20 @@
         if (swiping && swipeDx < -60) {
           row.classList.add("deleting");
           row.style.transform = "translateX(-110%)";
-          setTimeout(() => deleteItemById(it.id), 180);
+          setTimeout(() => {
+            let prevMap = {};
+            try { prevMap = JSON.parse(localStorage.getItem("item_prev_folder") || "{}"); } catch (e) {}
+            if (it.folder !== "mastered") {
+              prevMap[it.id] = it.folder || "daily";
+              try { localStorage.setItem("item_prev_folder", JSON.stringify(prevMap)); } catch (e) {}
+              setItemFolderOverride(it.id, "mastered");
+            } else {
+              const backFolder = prevMap[it.id] || "daily";
+              setItemFolderOverride(it.id, backFolder);
+            }
+            loadItemsFromStorage();
+            renderHomeList();
+          }, 180);
         } else {
           row.style.transform = "";
         }
