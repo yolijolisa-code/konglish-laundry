@@ -1002,7 +1002,8 @@
         const mainBtn = document.createElement("button");
         mainBtn.type = "button";
         mainBtn.className = "hist-main";
-        mainBtn.innerHTML = `<div class="hist-ko">${it.ko}</div><div class="hist-en">${getTargetText(it)}</div>`;
+        const subText = langMode === "th" ? (it.th_pron || "") : (it.native || "");
+        mainBtn.innerHTML = `<div class="hist-ko">${it.ko}</div><div class="hist-en">${subText}</div>`;
         mainBtn.addEventListener("click", () => {
           stopAllRecording(false);
           idx = realIdx;
