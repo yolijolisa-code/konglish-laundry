@@ -1092,6 +1092,7 @@
       { id: "guest_place", label: "🚻 손님·시설·위치" },
       { id: "guest_etc", label: "👋 손님·원장님·기타" },
       { id: "family_meal", label: "🍽️ 가족 식사" },
+      { id: "mastered", label: "✅ 마스터" },
     ];
 
     const NATIVE_DICT = {
@@ -2707,7 +2708,7 @@
     }
 
     function getRadioPlaylist() {
-      const ordered = getOrderedFolders();
+      const ordered = getOrderedFolders().filter((f) => f.id !== "mastered");
       const openList = [];
       ordered.forEach((f) => {
         if (expandedFolders.has(f.id)) {
@@ -2719,7 +2720,7 @@
       ordered.forEach((f) => {
         allItems.filter((it) => it.folder === f.id).forEach((it) => flat.push(it));
       });
-      return flat.length ? flat : allItems;
+      return flat.length ? flat : allItems.filter((it) => it.folder !== "mastered");
     }
 
     async function toggleRadio() {
