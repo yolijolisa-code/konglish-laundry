@@ -1002,8 +1002,9 @@
         const mainBtn = document.createElement("button");
         mainBtn.type = "button";
         mainBtn.className = "hist-main";
-        const subText = langMode === "th" ? (it.th_pron || "") : (it.native || "");
-        mainBtn.innerHTML = `<div class="hist-ko">${it.ko}</div><div class="hist-en">${subText}</div>`;
+        const topText = langMode === "th" ? (it.th_pron || it.ko) : (it.native || it.ko);
+        const subText = it.ko || "";
+        mainBtn.innerHTML = `<div class="hist-ko">${topText}</div><div class="hist-en">${subText}</div>`;
         mainBtn.addEventListener("click", () => {
           stopAllRecording(false);
           idx = realIdx;
