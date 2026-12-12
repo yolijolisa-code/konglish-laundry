@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>내가 쓰는 문장들</title>
+  <title>자동 태국어 공부</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="apple-touch-icon-180.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png" />
   <link rel="icon" type="image/png" href="apple-touch-icon-180.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="내가 쓰는 문장들" />
+  <meta name="apple-mobile-web-app-title" content="자동 태국어 공부" />
   <style>
     :root {
       --bg: #ffffff;
@@ -832,8 +832,30 @@
       text-align: center;
       font-size: 11.5px;
       color: var(--sub);
-      margin: -2px 0 10px;
+      margin: -2px 0 8px;
       flex-shrink: 0;
+    }
+    .radio-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1.5px solid #bfdbfe;
+      background: #f0f6ff;
+      color: var(--blue);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .radio-btn.playing {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
     }
     .home-list {
       flex: 1;
@@ -919,7 +941,7 @@
           <button class="home-lang-btn active" id="home-lang-th" type="button">태국어</button>
           <button class="home-lang-btn" id="home-lang-en" type="button">영어</button>
         </div>
-        <div class="home-title">내가 쓰는 문장들</div>
+        <div class="home-title">자동 태국어 공부</div>
         <button class="circle-btn plus home-plus" id="add-open-btn" type="button" aria-label="문장 추가" style="visibility:hidden;pointer-events:none;">+</button>
       </div>
 
@@ -927,6 +949,7 @@
         <input class="drawer-search" id="home-search" type="search" placeholder="🔍 한국어 뜻 · 단어 검색..." />
       </div>
       <div class="home-hint">문장 탭 소리 · 문장/폴더 꾹 눌러 이동 · ✎ 폴더명 수정</div>
+      <button class="radio-btn" id="radio-btn" type="button">📻 라디오 모드 (한국어 → 발음 자동 반복)</button>
       <div class="home-list" id="home-list"></div>
     </div>
 
@@ -1775,6 +1798,7 @@
 
     async function playTTS(text, forceTl) {
       if (!text) return;
+      if (radioActive) stopRadio();
       if (compareTimer) { clearTimeout(compareTimer); compareTimer = null; }
       audioEl.pause();
       const clean = text.split("/")[0].trim();
@@ -2589,6 +2613,124 @@
       resetItemState();
       render();
     });
+    let radioActive = false;
+    let radioSessionId = 0;
+
+    function stopRadio() {
+      radioActive = false;
+      radioSessionId += 1;
+      audioEl.pause();
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      const btn = document.getElementById("radio-btn");
+      if (btn) {
+        btn.classList.remove("playing");
+        btn.textContent = "📻 라디오 모드 (한국어 → 발음 자동 반복)";
+      }
+    }
+
+    function playOneShotTTS(text, tl) {
+      return new Promise((resolve) => {
+        if (!text) { resolve(); return; }
+        const clean = text.split("/")[0].trim();
+        const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(clean)}`;
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          resolve();
+        };
+        const safety = setTimeout(finish, 8000);
+        audioEl.onended = () => { clearTimeout(safety); finish(); };
+        audioEl.onerror = () => {
+          clearTimeout(safety);
+          if ("speechSynthesis" in window) {
+            try {
+              const u = new SpeechSynthesisUtterance(clean);
+              u.lang = tl === "th" ? "th-TH" : (tl === "ko" ? "ko-KR" : "en-US");
+              u.onend = finish;
+              u.onerror = finish;
+              window.speechSynthesis.speak(u);
+              return;
+            } catch (e) {}
+          }
+          finish();
+        };
+        audioEl.src = url;
+        audioEl.play().catch(() => {
+          clearTimeout(safety);
+          audioEl.onerror();
+        });
+      });
+    }
+
+    function waitMs(ms, sid) {
+      return new Promise((resolve) => {
+        setTimeout(() => resolve(radioActive && radioSessionId === sid), ms);
+      });
+    }
+
+    function getRadioPlaylist() {
+      const ordered = getOrderedFolders();
+      const openList = [];
+      ordered.forEach((f) => {
+        if (expandedFolders.has(f.id)) {
+          allItems.filter((it) => it.folder === f.id).forEach((it) => openList.push(it));
+        }
+      });
+      if (openList.length) return openList;
+      const flat = [];
+      ordered.forEach((f) => {
+        allItems.filter((it) => it.folder === f.id).forEach((it) => flat.push(it));
+      });
+      return flat.length ? flat : allItems;
+    }
+
+    async function toggleRadio() {
+      if (radioActive) {
+        stopRadio();
+        return;
+      }
+      const list = getRadioPlaylist();
+      if (!list.length) return;
+      stopAllRecording(false);
+      radioActive = true;
+      const sid = ++radioSessionId;
+      let rIdx = 0;
+
+      const btn = document.getElementById("radio-btn");
+      while (radioActive && radioSessionId === sid) {
+        const curList = getRadioPlaylist();
+        if (!curList.length) break;
+        const item = curList[rIdx % curList.length];
+        if (btn) {
+          btn.classList.add("playing");
+          const label = langMode === "th" ? (item.th_pron || item.ko) : (item.native || item.ko);
+          btn.textContent = `⏹ 정지 · ${label} (${item.ko})`;
+        }
+        activeFolder = item.folder || "all";
+        const fItems = getActiveItems();
+        idx = Math.max(0, fItems.findIndex((x) => x.id === item.id));
+        renderHomeList();
+
+        await playOneShotTTS(item.ko, "ko");
+        if (!radioActive || radioSessionId !== sid) break;
+        const ok1 = await waitMs(700, sid);
+        if (!ok1) break;
+
+        await playOneShotTTS(getTargetText(item), langMode === "th" ? "th" : "en");
+        if (!radioActive || radioSessionId !== sid) break;
+        const ok2 = await waitMs(2800, sid);
+        if (!ok2) break;
+
+        rIdx = (rIdx + 1) % curList.length;
+      }
+      if (radioSessionId === sid) stopRadio();
+    }
+
+    document.getElementById("radio-btn").addEventListener("click", toggleRadio);
+
     const homeSearchEl = document.getElementById("home-search");
     homeSearchEl.addEventListener("input", renderHomeList);
     homeSearchEl.addEventListener("compositionend", renderHomeList);

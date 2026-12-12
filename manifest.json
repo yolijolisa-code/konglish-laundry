@@ -1,6 +1,6 @@
 {
-  "name": "내가 쓰는 문장들",
-  "short_name": "내가 쓰는 문장들",
+  "name": "자동 태국어 공부",
+  "short_name": "자동 태국어 공부",
   "start_url": "/konglish-laundry/",
   "display": "standalone",
   "background_color": "#ffffff",
