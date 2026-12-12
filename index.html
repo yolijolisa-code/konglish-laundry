@@ -404,25 +404,35 @@
     }
     .drawer-search:focus { border-color: var(--blue); background: #ffffff; }
 
+    .acc-group {
+      background: #f2f2f7;
+      border-radius: 20px;
+      padding: 4px 10px 10px;
+      margin-bottom: 12px;
+      transition: box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .acc-group.collapsed {
+      padding-bottom: 4px;
+    }
     .acc-folder {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 14px;
+      padding: 10px 6px;
       border-radius: 14px;
-      border: 1px solid var(--border);
-      background: #ffffff;
+      border: none;
+      background: transparent;
       color: var(--text);
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 14.5px;
+      font-weight: 800;
       cursor: pointer;
-      margin-bottom: 6px;
+      margin-bottom: 0;
       text-align: left;
     }
     .acc-folder.open {
-      background: #eef4ff;
-      border-color: #bfdbfe;
+      background: transparent;
+      border-color: transparent;
     }
     .acc-folder-right {
       display: flex;
@@ -877,12 +887,12 @@
       gap: 10px;
       padding: 10px 12px;
       border-radius: 14px;
-      background: #f2f2f7;
-      border: 1.5px solid transparent;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
     .home-row.active {
-      border-color: var(--blue);
+      border: 1.5px solid var(--blue);
     }
     .home-row.swiping { transition: none; }
     .home-row.deleting { opacity: 0; }
@@ -1697,13 +1707,18 @@
         hdr.addEventListener("touchend", finishDrag);
         hdr.addEventListener("touchcancel", finishDrag);
 
+        const groupEl = document.createElement("div");
+        groupEl.className = "acc-group" + (isOpen ? "" : " collapsed");
+
         folderHeaders.push(hdr);
-        listEl.appendChild(hdr);
+        groupEl.appendChild(hdr);
 
         if (isOpen) {
           const wrap = document.createElement("div");
           wrap.className = "acc-items";
           wrap.style.paddingLeft = "0";
+          wrap.style.marginBottom = "0";
+          wrap.style.marginTop = "4px";
           wrap.style.gap = "8px";
           if (!fItems.length) {
             wrap.innerHTML = `<div style="padding:10px 12px;font-size:13px;color:var(--sub);text-align:center;">문장이 없어요.</div>`;
@@ -1734,8 +1749,9 @@
               wrap.appendChild(row);
             });
           }
-          listEl.appendChild(wrap);
+          groupEl.appendChild(wrap);
         }
+        listEl.appendChild(groupEl);
       });
     }
 
