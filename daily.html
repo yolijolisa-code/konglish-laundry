@@ -11,15 +11,14 @@
       --text: #111827;
       --muted: #6b7280;
       --blue: #2563eb;
-      --blue-bg: #eff6ff;
-      --green: #10b981;
+      --blue-soft: #eff6ff;
       --border: #e5e7eb;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
       padding: 0;
-      height: 100%;
+      min-height: 100%;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
@@ -33,20 +32,43 @@
       padding: 24px 20px 36px;
       text-align: center;
     }
+    .topbar {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 18px;
+      min-height: 32px;
+    }
     .day-badge {
       font-size: 14px;
       font-weight: 700;
       color: var(--muted);
       letter-spacing: -0.2px;
-      margin-bottom: 18px;
     }
+    .archive-btn {
+      position: absolute;
+      right: 0;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .archive-btn:active { opacity: 0.75; }
+
     .card {
       width: 100%;
       max-width: 420px;
       background: var(--card);
       border: 1.5px solid var(--border);
       border-radius: 28px;
-      padding: 40px 24px 32px;
+      padding: 40px 24px 36px;
       box-shadow: 0 10px 30px rgba(17, 24, 39, 0.06);
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.2s ease;
@@ -57,6 +79,7 @@
     }
     .card:active { transform: scale(0.985); }
     .card.revealed { border-color: #93c5fd; }
+
     .ko {
       font-size: 28px;
       font-weight: 800;
@@ -82,8 +105,9 @@
     }
     .card.revealed .answer-box { display: flex; }
     .card.revealed .tap-hint { display: none; }
+
     .pron {
-      font-size: 22px;
+      font-size: 23px;
       font-weight: 800;
       line-height: 1.45;
       color: var(--blue);
@@ -94,71 +118,121 @@
       font-size: 17px;
       font-weight: 600;
       color: #374151;
-      line-height: 1.4;
+      line-height: 1.45;
     }
-    .breakdown {
-      margin-top: 14px;
-      font-size: 13px;
-      line-height: 1.55;
-      color: var(--muted);
-      word-break: keep-all;
-    }
-    .actions {
+
+    .words {
       width: 100%;
-      max-width: 420px;
-      margin-top: 16px;
-      display: none;
-      grid-template-columns: 1fr 1fr;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       gap: 10px;
     }
-    .actions.show { display: grid; }
-    .btn {
-      border: 0;
-      border-radius: 18px;
-      padding: 16px 12px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
+    .word-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 15px;
+      line-height: 1.45;
+      word-break: keep-all;
     }
-    .btn:active { opacity: 0.85; }
-    .btn-listen {
-      background: var(--blue-bg);
-      color: #1d4ed8;
+    .w-pron {
+      font-weight: 800;
+      color: var(--text);
+      background: var(--blue-soft);
+      padding: 3px 10px;
+      border-radius: 10px;
     }
-    .btn-done {
-      background: var(--green);
-      color: #ffffff;
+    .w-mean {
+      font-weight: 500;
+      color: #374151;
     }
-    .footer-note {
-      margin-top: 22px;
+
+    .sub-hint {
+      margin-top: 18px;
       font-size: 13px;
       color: var(--muted);
-      line-height: 1.5;
+    }
+
+    /* Archive view */
+    .archive-view {
+      width: 100%;
+      max-width: 420px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .archive-view.show { display: flex; }
+    .archive-empty {
+      width: 100%;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 20px;
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .arch-item {
+      width: 100%;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 20px 18px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+    }
+    .arch-item:active { transform: scale(0.985); }
+    .arch-date {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .arch-ko {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      word-break: keep-all;
+    }
+    .arch-pron {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--blue);
+      word-break: keep-all;
+    }
+    .arch-th {
+      font-size: 13px;
+      color: #4b5563;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="day-badge" id="day-badge">오늘의 1문장 · 1일차</div>
+    <div class="topbar">
+      <div class="day-badge" id="day-badge">1일차</div>
+      <button class="archive-btn" id="archive-toggle" type="button">성공</button>
+    </div>
 
     <div class="card" id="main-card">
       <div class="ko" id="ko-text"></div>
-      <div class="tap-hint" id="tap-hint">탭하면 태국어 소리 · 발음 확인</div>
 
       <div class="answer-box">
         <div class="pron" id="pron-text"></div>
         <div class="th" id="th-text"></div>
-        <div class="breakdown" id="breakdown-text"></div>
+        <div class="words" id="words-box"></div>
       </div>
     </div>
 
-    <div class="actions" id="actions">
-      <button class="btn btn-listen" id="btn-listen" type="button">▶ 다시 듣기</button>
-      <button class="btn btn-done" id="btn-done" type="button">✓ 오늘 써먹음</button>
-    </div>
-
-    <div class="footer-note" id="footer-note">안 써먹었으면 내일도 이 문장이 유지돼요</div>
+    <div class="archive-view" id="archive-view"></div>
   </div>
 
   <audio id="tts-audio" playsinline preload="none"></audio>
@@ -169,62 +243,115 @@
         ko: "구글맵 리뷰를 부탁드립니다",
         th: "รบกวนรีวิวใน Google Maps ให้หน่อยนะครับ",
         pron: "롭꾸언 리뷰 나이 구글 맵 하이 너이 나 크랍",
-        breakdown: "롭꾸언=부탁드려요 · 리뷰=리뷰 · 나이=~에 · 구글 맵=구글맵 · 하이 너이 나 크랍=해 주세요"
+        words: [
+          ["롭꾸언", "부탁드려요"],
+          ["나이", "~에"],
+          ["하이 너이 나 크랍", "해 주세요"]
+        ]
       },
       {
         ko: "처음 오셨으면 이거 좀 적어 주세요",
         th: "ถ้ามาครั้งแรก ช่วยเขียนอันนี้หน่อยครับ",
         pron: "타 마 크랑 랙 추어이 키안 안 니 너이 크랍",
-        breakdown: "타=만약 · 마=오다 · 크랑 랙=첫 번째 · 추어이=좀 ~해 주세요 · 키안=적다 · 안 니=이것 · 너이 크랍=부탁해요"
+        words: [
+          ["타", "만약"],
+          ["마", "오다"],
+          ["크랑 랙", "첫 번째 (처음)"],
+          ["추어이", "좀 ~해 주세요"],
+          ["키안", "적다"],
+          ["안 니", "이것"],
+          ["너이", "좀"]
+        ]
       },
       {
         ko: "화장실 어디예요?",
         th: "ห้องน้ำอยู่ที่ไหนครับ",
         pron: "헝남 유 티 나이 크랍",
-        breakdown: "헝남=화장실 · 유=있다 · 티 나이=어디 · 크랍=남자 존칭"
+        words: [
+          ["헝남", "화장실"],
+          ["유", "있다"],
+          ["티 나이", "어디"]
+        ]
       },
       {
         ko: "배고파요",
         th: "หิวข้าวแล้วครับ",
         pron: "히우 카오 래오 크랍",
-        breakdown: "히우=고프다 · 카오=밥 · 래오=이미/벌써 · 크랍=남자 존칭"
+        words: [
+          ["히우", "배고프다"],
+          ["카오", "밥"],
+          ["래오", "이미 / 벌써"]
+        ]
       },
       {
         ko: "얼마나 걸려요?",
         th: "ใช้เวลานานไหมครับ",
         pron: "차이 웰라 난 마이 크랍",
-        breakdown: "차이=쓰다 · 웰라=시간 · 난=오래 · 마이=~인가요 · 크랍=남자 존칭"
+        words: [
+          ["차이", "쓰다 / 걸리다"],
+          ["웰라", "시간"],
+          ["난", "오래"],
+          ["마이", "~인가요?"]
+        ]
       },
       {
         ko: "진짜 좋아요 / 최고예요",
         th: "ดีมากเลยครับ",
         pron: "디 막 러이 크랍",
-        breakdown: "디=좋다 · 막=매우 · 러이=정말 · 크랍=남자 존칭"
+        words: [
+          ["디", "좋다"],
+          ["막", "매우 / 많이"],
+          ["러이", "정말"]
+        ]
       },
       {
         ko: "이거 무슨 뜻이에요?",
         th: "อันนี้แปลว่าอะไรครับ",
         pron: "안 니 쁠래 와 아라이 크랍",
-        breakdown: "안 니=이것 · 쁠래 와=뜻하다 · 아라이=무엇 · 크랍=남자 존칭"
+        words: [
+          ["안 니", "이것"],
+          ["쁠래 와", "뜻하다"],
+          ["아라이", "무엇"]
+        ]
       }
     ];
 
-    const STORAGE_KEY = "daily_one_sentence_v1";
-    let state = { idx: 0, day: 1 };
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (saved && typeof saved.idx === "number") {
-        state.idx = saved.idx % SENTENCES.length;
-        state.day = saved.day || (state.idx + 1);
-      }
-    } catch (e) {}
-
-    let revealed = false;
-    const audioEl = document.getElementById("tts-audio");
-
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    function getTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
     }
+
+    const STORAGE_KEY = "daily_one_sentence_auto_v1";
+    const todayStr = getTodayStr();
+
+    function loadAndSyncState() {
+      let st = { date: todayStr, idx: 0, day: 1, saved: [] };
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (raw && raw.date) st = raw;
+      } catch (e) {}
+
+      if (st.date !== todayStr) {
+        const prevItem = SENTENCES[st.idx % SENTENCES.length];
+        const alreadySaved = (st.saved || []).some((x) => x.date === st.date);
+        if (!alreadySaved && prevItem) {
+          st.saved = [{ date: st.date, day: st.day, ...prevItem }, ...(st.saved || [])];
+        }
+        st.idx = (st.idx + 1) % SENTENCES.length;
+        st.day = (st.day || 1) + 1;
+        st.date = todayStr;
+      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
+      return st;
+    }
+
+    let state = loadAndSyncState();
+    let revealed = false;
+    let showArchive = false;
+    const audioEl = document.getElementById("tts-audio");
 
     function getSpeechVoices() {
       return new Promise((resolve) => {
@@ -268,21 +395,64 @@
     }
 
     function render() {
+      const card = document.getElementById("main-card");
+      const archView = document.getElementById("archive-view");
+      const toggleBtn = document.getElementById("archive-toggle");
+      const badge = document.getElementById("day-badge");
+
+      if (showArchive) {
+        badge.textContent = `성공 (${state.saved.length})`;
+        toggleBtn.textContent = "오늘";
+        card.style.display = "none";
+        archView.classList.add("show");
+        archView.innerHTML = "";
+
+        if (!state.saved.length) {
+          const empty = document.createElement("div");
+          empty.className = "archive-empty";
+          empty.textContent = "성공한 문장이 없어요";
+          archView.appendChild(empty);
+          return;
+        }
+
+        state.saved.forEach((item) => {
+          const el = document.createElement("div");
+          el.className = "arch-item";
+          el.innerHTML = `
+            <div class="arch-date">${item.date} · ${item.day}일차</div>
+            <div class="arch-ko">${item.ko}</div>
+            <div class="arch-pron">${item.pron}</div>
+            <div class="arch-th">${item.th}</div>
+          `;
+          el.addEventListener("click", () => speakThai(item.th));
+          archView.appendChild(el);
+        });
+        return;
+      }
+
+      badge.textContent = `${state.day}일차`;
+      toggleBtn.textContent = state.saved.length ? `성공 (${state.saved.length})` : "성공";
+      card.style.display = "flex";
+      archView.classList.remove("show");
+
       const item = SENTENCES[state.idx % SENTENCES.length];
-      document.getElementById("day-badge").textContent = `오늘의 1문장 · ${state.day}일차`;
       document.getElementById("ko-text").textContent = item.ko;
       document.getElementById("pron-text").textContent = item.pron;
       document.getElementById("th-text").textContent = item.th;
-      document.getElementById("breakdown-text").textContent = item.breakdown;
 
-      const card = document.getElementById("main-card");
-      const actions = document.getElementById("actions");
+      const wordsBox = document.getElementById("words-box");
+      wordsBox.innerHTML = "";
+      (item.words || []).forEach(([p, m]) => {
+        const row = document.createElement("div");
+        row.className = "word-row";
+        row.innerHTML = `<span class="w-pron">${p}</span><span class="w-mean">${m}</span>`;
+        wordsBox.appendChild(row);
+      });
+
       if (revealed) {
         card.classList.add("revealed");
-        actions.classList.add("show");
       } else {
         card.classList.remove("revealed");
-        actions.classList.remove("show");
       }
     }
 
@@ -295,16 +465,8 @@
       speakThai(item.th);
     });
 
-    document.getElementById("btn-listen").addEventListener("click", () => {
-      const item = SENTENCES[state.idx % SENTENCES.length];
-      speakThai(item.th);
-    });
-
-    document.getElementById("btn-done").addEventListener("click", () => {
-      state.idx = (state.idx + 1) % SENTENCES.length;
-      state.day += 1;
-      revealed = false;
-      saveState();
+    document.getElementById("archive-toggle").addEventListener("click", () => {
+      showArchive = !showArchive;
       render();
     });
 
