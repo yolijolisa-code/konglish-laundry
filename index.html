@@ -435,6 +435,20 @@
     .acc-folder.open .acc-folder-right {
       color: var(--blue);
     }
+    .acc-folder.dragging {
+      position: relative;
+      z-index: 20;
+      transform-origin: center;
+      box-shadow: 0 10px 24px rgba(0, 102, 255, 0.22);
+      border-color: var(--blue);
+      opacity: 0.95;
+    }
+    .acc-folder.drop-before {
+      box-shadow: inset 0 3px 0 0 var(--blue);
+    }
+    .acc-folder.drop-after {
+      box-shadow: inset 0 -3px 0 0 var(--blue);
+    }
     .acc-items {
       padding-left: 10px;
       display: flex;
@@ -880,7 +894,7 @@
       <div class="drawer-search-wrap" style="padding:0 0 10px;">
         <input class="drawer-search" id="home-search" type="search" placeholder="🔍 한국어 · 발음 검색..." />
       </div>
-      <div class="home-hint">문장을 누르면 바로 소리 · 오른쪽 버튼은 녹음/상세</div>
+      <div class="home-hint">문장 누르면 바로 소리 · 폴더 꾹 누르면 순서 변경</div>
       <div class="home-list" id="home-list"></div>
     </div>
 
@@ -1148,6 +1162,28 @@
       peds_care: "#8b5cf6",
       peds_pay: "#ec4899"
     };
+    function getOrderedFolders() {
+      let saved = [];
+      try { saved = JSON.parse(localStorage.getItem("folder_order") || "[]"); } catch (e) {}
+      if (!Array.isArray(saved) || !saved.length) return [...FOLDERS];
+      const byId = new Map(FOLDERS.map((f) => [f.id, f]));
+      const out = [];
+      saved.forEach((id) => {
+        if (byId.has(id)) {
+          out.push(byId.get(id));
+          byId.delete(id);
+        }
+      });
+      byId.forEach((f) => out.push(f));
+      return out;
+    }
+
+    function saveFolderOrder(ordered) {
+      try {
+        localStorage.setItem("folder_order", JSON.stringify(ordered.map((f) => f.id)));
+      } catch (e) {}
+    }
+
     const expandedFolders = new Set(["daily"]);
 
     function showHomeView() {
@@ -1286,7 +1322,11 @@
         return;
       }
 
-      FOLDERS.forEach((f) => {
+      const orderedFolders = getOrderedFolders();
+      const folderHeaders = [];
+      let dragState = null;
+
+      orderedFolders.forEach((f, folderIndex) => {
         const fItems = allItems.filter((it) => it.folder === f.id);
         const isOpen = expandedFolders.has(f.id);
         const dotColor = FOLDER_COLORS[f.id] || "#0066ff";
@@ -1294,12 +1334,100 @@
         const hdr = document.createElement("button");
         hdr.type = "button";
         hdr.className = "acc-folder" + (isOpen ? " open" : "");
+        hdr.dataset.folderIdx = String(folderIndex);
         hdr.innerHTML = `<span style="display:flex;align-items:center;"><span class="home-dot" style="background:${dotColor};"></span>${f.label.replace(/^[^\w가-힣]+/, "").trim()}</span><span class="acc-folder-right"><span>${fItems.length}</span><span>${isOpen ? "▾" : "▸"}</span></span>`;
+
+        let pressTimer = null;
+        let suppressClick = false;
+        let startY = 0;
+
         hdr.addEventListener("click", () => {
+          if (suppressClick) {
+            suppressClick = false;
+            return;
+          }
           if (expandedFolders.has(f.id)) expandedFolders.delete(f.id);
           else expandedFolders.add(f.id);
           renderHomeList();
         });
+
+        hdr.addEventListener("touchstart", (e) => {
+          if (e.touches.length !== 1) return;
+          startY = e.touches[0].clientY;
+          suppressClick = false;
+          pressTimer = setTimeout(() => {
+            suppressClick = true;
+            hdr.classList.add("dragging");
+            dragState = {
+              fromIdx: folderIndex,
+              targetIdx: folderIndex,
+              startY,
+              hdr
+            };
+          }, 220);
+        }, { passive: true });
+
+        hdr.addEventListener("touchmove", (e) => {
+          if (!e.touches.length) return;
+          const cy = e.touches[0].clientY;
+          if (!dragState) {
+            if (Math.abs(cy - startY) > 10 && pressTimer) {
+              clearTimeout(pressTimer);
+              pressTimer = null;
+            }
+            return;
+          }
+          if (e.cancelable) e.preventDefault();
+          const dy = cy - dragState.startY;
+          dragState.hdr.style.transform = `translateY(${dy}px) scale(1.02)`;
+
+          folderHeaders.forEach((el) => el.classList.remove("drop-before", "drop-after"));
+          let newTarget = dragState.fromIdx;
+          for (let i = 0; i < folderHeaders.length; i++) {
+            const rect = folderHeaders[i].getBoundingClientRect();
+            const mid = rect.top + rect.height / 2;
+            if (cy < mid) {
+              newTarget = i;
+              if (i !== dragState.fromIdx) folderHeaders[i].classList.add("drop-before");
+              break;
+            }
+            if (i === folderHeaders.length - 1) {
+              newTarget = folderHeaders.length;
+              if (dragState.fromIdx !== folderHeaders.length - 1) {
+                folderHeaders[i].classList.add("drop-after");
+              }
+            }
+          }
+          dragState.targetIdx = newTarget;
+        }, { passive: false });
+
+        const finishDrag = () => {
+          if (pressTimer) {
+            clearTimeout(pressTimer);
+            pressTimer = null;
+          }
+          if (!dragState) return;
+          const { fromIdx, targetIdx, hdr: activeHdr } = dragState;
+          activeHdr.classList.remove("dragging");
+          activeHdr.style.transform = "";
+          folderHeaders.forEach((el) => el.classList.remove("drop-before", "drop-after"));
+          dragState = null;
+
+          let insertAt = targetIdx;
+          if (insertAt > fromIdx) insertAt -= 1;
+          if (insertAt !== fromIdx) {
+            const next = [...orderedFolders];
+            const [moved] = next.splice(fromIdx, 1);
+            next.splice(insertAt, 0, moved);
+            saveFolderOrder(next);
+          }
+          renderHomeList();
+        };
+
+        hdr.addEventListener("touchend", finishDrag);
+        hdr.addEventListener("touchcancel", finishDrag);
+
+        folderHeaders.push(hdr);
         listEl.appendChild(hdr);
 
         if (isOpen) {
@@ -1825,7 +1953,7 @@
     function renderModalFolders() {
       const box = document.getElementById("modal-folders");
       box.innerHTML = "";
-      FOLDERS.forEach((f) => {
+      getOrderedFolders().forEach((f) => {
         const chip = document.createElement("button");
         chip.type = "button";
         chip.className = "folder-chip" + (modalFolder === f.id ? " active" : "");
