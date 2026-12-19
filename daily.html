@@ -347,6 +347,12 @@
     const STORAGE_KEY = "daily_one_sentence_auto_v1";
     const todayStr = getTodayStr();
 
+    const DAY_PINS = {
+      "2026-12-12": { idx: 0, day: 1 },
+      "2026-12-16": { idx: 1, day: 2 },
+      "2026-12-19": { idx: 2, day: 3 }
+    };
+
     function loadAndSyncState() {
       let st = { date: todayStr, idx: 0, day: 1, saved: [] };
       try {
@@ -355,14 +361,22 @@
       } catch (e) {}
 
       if (st.date !== todayStr) {
-        const prevItem = SENTENCES[st.idx % SENTENCES.length];
+        const prevPin = DAY_PINS[st.date];
+        const prevIdx = prevPin ? prevPin.idx : st.idx;
+        const prevDay = prevPin ? prevPin.day : st.day;
+        const prevItem = SENTENCES[prevIdx % SENTENCES.length];
         const alreadySaved = (st.saved || []).some((x) => x.date === st.date);
         if (!alreadySaved && prevItem) {
-          st.saved = [{ date: st.date, day: st.day, ...prevItem }, ...(st.saved || [])];
+          st.saved = [{ date: st.date, day: prevDay, ...prevItem }, ...(st.saved || [])];
         }
         st.idx = (st.idx + 1) % SENTENCES.length;
         st.day = (st.day || 1) + 1;
         st.date = todayStr;
+      }
+      const pin = DAY_PINS[todayStr];
+      if (pin) {
+        st.idx = pin.idx;
+        st.day = pin.day;
       }
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
       return st;
